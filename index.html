@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="OEDAŞ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<meta name="oedas-web" content="4.15">
+<meta name="theme-color" content="#1e3a5f">
+<title>OEDAŞ</title>
+<style>
+:root{
+  --fs:1;
+  --bg:#f4f5f4;--card:#ffffff;--ink:#18181b;--mute:#71717a;--line:#e4e4e7;
+  --acc:#1e3a5f;--acc-ink:#ffffff;--soft:#e8eef6;--soft-ink:#1e3a5f;
+  --ok:#16a34a;--warn:#d97706;--bad:#dc2626;--pin:#e11d48;--me:#2563eb;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.06);
+}
+html[data-theme=dark]{
+  --bg:#0b0d0e;--card:#16191b;--ink:#f1f5f4;--mute:#9ca3a7;--line:#262b2e;
+  --acc:#f59e0b;--acc-ink:#1c1302;--soft:#1f2a3a;--soft-ink:#fcd34d;--shadow:none;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:calc(16px * var(--fs))}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+header{display:flex;align-items:center;gap:.5rem;padding:calc(.7rem + env(safe-area-inset-top)) 1rem .7rem;background:var(--acc);color:var(--acc-ink)}
+html[data-theme=dark] header{background:var(--card);color:var(--ink);border-bottom:1px solid var(--line)}
+header h1{font-size:1.15rem;margin:0;font-weight:700;flex:1;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .logo{width:1.9rem;height:1.9rem;flex:none;border-radius:.5rem}
+.hbtn{border:0;background:rgba(255,255,255,.16);color:inherit;width:2.3rem;height:2.3rem;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+html[data-theme=dark] .hbtn{background:var(--soft);color:var(--soft-ink)}
+.hbtn svg{width:1.25rem;height:1.25rem}
+.about{text-align:center;padding:.5rem 0 0}
+.about .emb{width:6rem;height:6rem;border-radius:1.4rem}
+.card.about h2{font-size:1.4rem;margin:.6rem 0 0;text-transform:none;letter-spacing:0;color:var(--ink)}
+.about .dev{margin-top:1rem;padding:.9rem;border-radius:1rem;background:var(--soft);color:var(--soft-ink)}
+.about .dev b{display:block;font-size:1.15rem}
+.lvl{display:flex;justify-content:center;margin:.5rem 0}
+.lvl svg{width:min(78vw,18rem);height:auto}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.tools .act{padding:1rem .4rem;font-size:.9rem}
+.tools .act svg{width:1.9rem;height:1.9rem}
+#map.g img.tile,#map.g #mapOv,#map.g #mapMk,#map.g #mapAttr,#map.g #mapCross{display:none}
+header .live{font-size:.75rem;padding:.2rem .55rem;border-radius:99px;background:rgba(255,255,255,.2);display:none}
+header .live.on{display:inline-block}
+main{flex:1;overflow-y:auto;overflow-x:hidden;padding:1rem 1rem 1.5rem;position:relative}
+main.full{padding:0;overflow:hidden}
+.view{display:none}.view.on{display:block}
+#v-harita.on{display:block;position:absolute;inset:0}
+nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:.5rem 0 .45rem;display:flex;flex-direction:column;align-items:center;gap:.1rem;font-size:.7rem;color:var(--mute)}
+nav button svg{width:1.45rem;height:1.45rem}
+nav button.on{color:var(--acc);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1rem;margin-bottom:.8rem;box-shadow:var(--shadow)}
+.card h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 .6rem;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:0;border-radius:.75rem;padding:.8rem 1rem;font-weight:600;background:var(--acc);color:var(--acc-ink);min-height:3rem;width:100%;cursor:pointer}
+.btn.soft{background:var(--soft);color:var(--soft-ink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid var(--line)}
+.btn.sm{min-height:2.4rem;padding:.45rem .7rem;font-size:.9rem;width:auto}
+.btn svg{width:1.2rem;height:1.2rem;flex:none}
+.row{display:flex;gap:.5rem}.row>*{flex:1}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin-top:.8rem}
+.act{border:0;background:var(--soft);color:var(--soft-ink);border-radius:.8rem;padding:.6rem .2rem .5rem;display:flex;flex-direction:column;align-items:center;gap:.25rem;font-size:.72rem;font-weight:600;cursor:pointer}
+.act svg{width:1.35rem;height:1.35rem}
+input[type=text],input[type=search],input:not([type]),textarea,select{width:100%;padding:.8rem .9rem;border:1px solid var(--line);border-radius:.75rem;background:var(--bg);font-size:1rem;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--acc)}
+label.lbl{display:block;font-size:.8rem;color:var(--mute);margin:.2rem 0 .35rem}
+.hint{font-size:.8rem;color:var(--mute);margin-top:.5rem}
+.err{color:var(--bad)}
+.addr{font-size:1.1rem;font-weight:600;line-height:1.35;word-break:break-word}
+.addr.loading{color:var(--mute);font-weight:400}
+.meta{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.55rem}
+.chip{font-size:.75rem;padding:.2rem .55rem;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.chip.ok{color:var(--ok)}.chip.warn{color:var(--warn)}.chip.bad{color:var(--bad)}
+.fmts{margin-top:.7rem;border-top:1px solid var(--line)}
+.fmt{display:flex;align-items:center;gap:.5rem;padding:.55rem 0;border-bottom:1px solid var(--line);cursor:pointer}
+.fmt:last-child{border-bottom:0}
+.fmt .n{font-size:.72rem;color:var(--mute)}
+.fmt .v{font-size:.98rem;font-variant-numeric:tabular-nums;word-break:break-all}
+.fmt .c{margin-left:auto;color:var(--mute);flex:none}
+.fmt .c svg{width:1.05rem;height:1.05rem}
+.big{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}
+.empty{text-align:center;color:var(--mute);padding:2rem 1rem}
+.empty svg{width:3rem;height:3rem;opacity:.4}
+.list .it{display:flex;align-items:center;gap:.7rem;padding:.75rem .1rem;border-bottom:1px solid var(--line);cursor:pointer}
+.list .it:last-child{border-bottom:0}
+.list .ic{width:2.4rem;height:2.4rem;border-radius:.7rem;background:var(--soft);color:var(--soft-ink);display:flex;align-items:center;justify-content:center;flex:none}
+.list .ic svg{width:1.25rem;height:1.25rem}
+.list .tx{flex:1;min-width:0}
+.list .t1{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list .t2{font-size:.8rem;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list .rt{font-size:.75rem;color:var(--mute);text-align:right;flex:none}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:.8rem;padding:.2rem;margin-bottom:.8rem}
+.seg button{flex:1;border:0;background:none;padding:.55rem;border-radius:.6rem;font-weight:600;color:var(--mute);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+html[data-theme=dark] .seg button.on{background:var(--soft);color:var(--soft-ink)}
+.sw{display:flex;align-items:center;gap:.8rem;padding:.65rem 0;border-bottom:1px solid var(--line);cursor:pointer}
+.sw:last-child{border-bottom:0}
+.sw .tx{flex:1}.sw .t2{font-size:.78rem;color:var(--mute)}
+.tog{width:2.9rem;height:1.7rem;border-radius:99px;background:var(--line);position:relative;flex:none;transition:.2s}
+.tog::after{content:"";position:absolute;top:.2rem;left:.2rem;width:1.3rem;height:1.3rem;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.tog.on{background:var(--acc)}.tog.on::after{left:1.4rem}
+/* Sheet & dialog */
+.back{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:.2s;z-index:50}
+.back.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:90vh;overflow-y:auto;background:var(--bg);border-radius:1.2rem 1.2rem 0 0;padding:.5rem 1rem calc(1rem + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s ease;z-index:51}
+.sheet.on{transform:none}
+.sheet .grab{width:2.6rem;height:.3rem;border-radius:99px;background:var(--line);margin:.2rem auto .7rem}
+.sheet .sh{display:flex;align-items:center;margin-bottom:.6rem}
+.sheet .sh h3{flex:1;margin:0;font-size:1.05rem}
+.x{border:0;background:var(--card);border:1px solid var(--line);width:2.3rem;height:2.3rem;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink)}
+.x svg{width:1.1rem;height:1.1rem}
+.dlg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);width:min(92vw,26rem);background:var(--card);border-radius:1.1rem;padding:1.2rem;z-index:61;opacity:0;pointer-events:none;transition:.15s}
+.dlg.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.dlg h3{margin:0 0 .8rem;font-size:1.1rem}
+.dback{z-index:60}
+.toast{position:fixed;left:50%;top:calc(4.4rem + env(safe-area-inset-top));transform:translateX(-50%) translateY(-1rem);background:var(--ink);color:var(--bg);padding:.6rem 1.1rem;border-radius:1.2rem;font-size:.9rem;opacity:0;transition:.2s;pointer-events:none;z-index:80;max-width:90vw;width:max-content;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.banner{display:none;align-items:center;gap:.6rem;background:var(--soft);color:var(--soft-ink);padding:.6rem .8rem;border-radius:.9rem;margin-bottom:.8rem;font-size:.88rem}
+.banner.on{display:flex}
+.banner .tx{flex:1;min-width:0}.banner b{display:block}
+/* Harita */
+#map{position:absolute;inset:0;overflow:hidden;background:#dfe6e3;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+html[data-theme=dark] #map{background:#1d2326}
+html[data-theme=dark] #map img.tile.osm{filter:invert(.92) hue-rotate(180deg) brightness(.95) contrast(.88)}
+#map img.tile{position:absolute;width:256px;height:256px;transform-origin:0 0;pointer-events:none;user-select:none;-webkit-user-drag:none}
+#map svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mk{position:absolute;pointer-events:none;transform:translate(-50%,-100%)}
+.mk svg{width:2.2rem;height:2.2rem;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.mk.sv svg{width:1.6rem;height:1.6rem}
+.mkl{position:absolute;transform:translate(-50%,3px);font-size:.68rem;font-weight:700;color:#0f172a;background:rgba(255,255,255,.88);padding:.05rem .35rem;border-radius:.35rem;white-space:nowrap;pointer-events:none;max-width:9rem;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.me{position:absolute;width:1.1rem;height:1.1rem;border-radius:50%;background:var(--me);border:3px solid #fff;transform:translate(-50%,-50%);box-shadow:0 0 0 2px rgba(37,99,235,.3);pointer-events:none}
+.mapbtns{position:absolute;right:.8rem;top:.8rem;display:flex;flex-direction:column;gap:.5rem;z-index:5}
+.mapbtns button{width:2.8rem;height:2.8rem;border-radius:.8rem;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);cursor:pointer;font-size:1.3rem;font-weight:600}
+.mapbtns button svg{width:1.3rem;height:1.3rem}
+.mapbtns button.on{background:var(--acc);color:var(--acc-ink)}
+.mapsearch{position:absolute;left:.8rem;right:4.4rem;top:.8rem;z-index:5}
+.mapsearch input{background:var(--card);box-shadow:var(--shadow)}
+.attr{position:absolute;right:0;bottom:0;font-size:.62rem;background:rgba(255,255,255,.8);color:#333;padding:.1rem .35rem;z-index:4}
+.attr a{color:#333}
+.mapcard{position:absolute;left:.6rem;right:.6rem;bottom:.6rem;z-index:6;margin:0;display:none}
+.mapcard.on{display:block}
+.cross{position:absolute;left:50%;top:50%;width:1.4rem;height:1.4rem;transform:translate(-50%,-50%);pointer-events:none;opacity:.55;display:none}
+.cross.on{display:block}
+.qrbox{background:#fff;border-radius:1rem;padding:1rem;display:flex;justify-content:center}
+.qrbox canvas{width:min(70vw,17rem);height:auto;image-rendering:pixelated}
+.res .it .ic{background:var(--bg)}
+.spin{display:inline-block;width:1rem;height:1rem;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.kv{display:flex;justify-content:space-between;padding:.4rem 0;border-bottom:1px solid var(--line);gap:1rem}
+.kv:last-child{border-bottom:0}.kv span:first-child{color:var(--mute);font-size:.9rem}
+.kv span:last-child{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.compass{width:4.2rem;height:4.2rem;flex:none}
+.foot{font-size:.72rem;color:var(--mute);text-align:center;margin-top:1rem}
+.foot a{color:var(--mute)}
+/* Açılış ekranı */
+#splash{position:fixed;inset:0;z-index:200;background:#1e3a5f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .45s ease;padding:env(safe-area-inset-top) 1.5rem env(safe-area-inset-bottom)}
+#splash.out{opacity:0;pointer-events:none}
+.sp-in{display:flex;flex-direction:column;align-items:center;margin-top:-6vh}
+.sp-emb{width:9.5rem;height:9.5rem}
+.sp-ring{stroke-dasharray:252;stroke-dashoffset:252;animation:spRing 1s .1s ease-out forwards}
+.sp-tick{opacity:0;animation:spFade .4s .8s forwards}
+.sp-needle{transform-box:view-box;transform-origin:60px 60px;animation:spNeedle 1.7s .2s cubic-bezier(.2,.9,.25,1.15) both}
+.sp-title{font-size:2.1rem;font-weight:800;letter-spacing:.04em;margin-top:1.4rem;opacity:0;animation:spUp .6s .9s ease-out forwards}
+.sp-sub{font-size:.95rem;color:#cbd5e1;margin-top:.25rem;opacity:0;animation:spUp .6s 1.15s ease-out forwards}
+.sp-dev{position:absolute;bottom:calc(2.6rem + env(safe-area-inset-bottom));text-align:center;opacity:0;animation:spUp .7s 1.45s ease-out forwards}
+.sp-dev span{display:block;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:#94a3b8}
+.sp-dev b{display:block;font-size:1.5rem;margin-top:.4rem;letter-spacing:.03em}
+.sp-line{height:3px;width:0;background:#f59e0b;border-radius:3px;margin:.6rem auto 0;animation:spLine .9s 2.7s ease-out forwards}
+.sp-ver{position:absolute;bottom:calc(.9rem + env(safe-area-inset-bottom));font-size:.72rem;color:#94a3b8;opacity:0;animation:spFade .5s 3s forwards}
+@keyframes spRing{to{stroke-dashoffset:0}}
+@keyframes spFade{to{opacity:1}}
+@keyframes spUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes spNeedle{0%{transform:rotate(-620deg);opacity:0}15%{opacity:1}100%{transform:rotate(0)}}
+@keyframes spLine{to{width:13rem}}
+/* Hızlı işlemler, tipler, fotoğraflar */
+.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem;margin-top:.8rem}
+.quick .act.hl{background:#f59e0b;color:#1c1302}
+.btn.wa{background:#25d366;color:#fff;margin-top:.8rem;font-size:1.05rem}
+.btn.wa svg{width:1.45rem;height:1.45rem}
+.btn.sm.wa{margin-top:0;background:#25d366;color:#fff}
+#tour{position:fixed;inset:0;z-index:55;background:var(--bg);display:none;flex-direction:column;padding:calc(.8rem + env(safe-area-inset-top)) .9rem calc(.8rem + env(safe-area-inset-bottom));gap:.6rem}
+#tour.on{display:flex}
+.tr-top{display:flex;align-items:center;gap:.6rem}
+.tr-top .tx{flex:1;min-width:0}.tr-name{font-weight:800;font-size:1.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-stats{font-size:.92rem;color:var(--mute);font-variant-numeric:tabular-nums}
+#trBtns{flex:1;display:flex;flex-direction:column;gap:.6rem;min-height:0}
+.tr-btn{flex:1;border:0;border-radius:1.2rem;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.18);user-select:none;-webkit-user-select:none;touch-action:manipulation;min-height:5rem}
+.tr-btn span{font-size:1.45rem;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.tr-btn b{font-size:2.4rem;line-height:1;font-variant-numeric:tabular-nums}
+.tr-btn small{font-size:.72rem;opacity:.85}
+.tr-btn:active{transform:translateY(2px);box-shadow:none}
+.tr-btn.flash{animation:trf .35s}
+@keyframes trf{0%{filter:brightness(1.9)}100%{filter:none}}
+.tr-last{font-size:.9rem;color:var(--mute);text-align:center;min-height:1.3rem}
+header .tour-b{font-size:.75rem;padding:.2rem .55rem;border-radius:99px;background:#f59e0b;color:#1c1302;display:none;font-weight:700;cursor:pointer;border:0}
+header .tour-b.on{display:inline-block}
+#ptSeg{overflow-x:auto;scrollbar-width:none}#ptSeg::-webkit-scrollbar{display:none}#ptSeg button{flex:1 0 auto;padding:.55rem .7rem}
+.mst{position:absolute;right:-.15rem;top:-.1rem;width:.75rem;height:.75rem;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.mk.done{opacity:.55}
+#trWarn{display:none;background:#fef3c7;color:#78350f;border:2px solid #f59e0b;border-radius:1rem;padding:.7rem .9rem;font-size:1rem}
+#trWarn.on{display:block;animation:trf .5s}
+textarea.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem}
+.mkn{position:absolute;transform:translate(-50%,-50%);width:1.35rem;height:1.35rem;border-radius:50%;color:#fff;font-size:.66rem;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4);pointer-events:none}
+.quick .act{padding:.75rem .2rem .6rem;font-size:.76rem}
+.quick .act svg{width:1.6rem;height:1.6rem}
+.tbadge{display:inline-flex;align-items:center;gap:.3rem;font-size:.72rem;font-weight:700;padding:.15rem .55rem;border-radius:99px;color:#fff}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.card.info .note{white-space:pre-wrap;font-size:.95rem;line-height:1.45;padding:.1rem 0 .5rem;border-bottom:1px solid var(--line);margin-bottom:.2rem}
+.card.info .note:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.tlw{border-left:2px solid var(--line);margin:.2rem 0 0 .35rem;padding-left:.8rem}
+.tl{display:flex;gap:.55rem;align-items:flex-start;position:relative;padding:.25rem 0;font-size:.88rem}
+.tl .tld{position:absolute;left:-1.18rem;top:.45rem;width:.7rem;height:.7rem;border-radius:50%;border:2px solid var(--card)}
+.tl .t2{font-size:.76rem;color:var(--mute)}
+.today h2{margin-bottom:.5rem}.tdy{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.45rem}
+.tdy button{border:1px solid var(--line);background:var(--bg);border-radius:.75rem;padding:.5rem .2rem;color:var(--ink);cursor:pointer}
+.tdy b{display:block;font-size:1.35rem;line-height:1.2;font-variant-numeric:tabular-nums}.tdy span{font-size:.72rem;color:var(--mute)}
+.tdw{width:100%;margin-top:.55rem;border:0;border-radius:.7rem;background:rgba(220,38,38,.1);color:#b91c1c;padding:.6rem .7rem;text-align:left;font-size:.88rem;display:flex;gap:.3rem;align-items:center;cursor:pointer}
+.tdw span{margin-left:auto;font-size:1.2rem}
+.tdr{display:flex;gap:.4rem;align-items:center;margin-top:.55rem;padding-top:.55rem;border-top:1px solid var(--line)}.tdr .t1{font-weight:700}.tdr .t2{font-size:.75rem;color:var(--mute)}
+.tdr .btn{width:auto;flex:none;padding:.45rem .7rem}
+.ic.chk{background:var(--card);border:2px solid var(--line);color:#fff;font-weight:800;font-size:1.05rem}.ic.chk.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+#selBar{display:none;background:var(--card);border-top:1px solid var(--line);padding:.5rem .8rem .55rem;box-shadow:0 -6px 18px rgba(0,0,0,.08)}
+#selBar.on{display:block}
+#selBar .sbt{display:flex;align-items:center;gap:.6rem;font-size:.92rem;margin-bottom:.45rem}#selBar .sbt .x{margin-left:auto}
+#selBar .sba{display:grid;grid-template-columns:repeat(5,1fr);gap:.35rem}
+#selBar .sba button{border:0;border-radius:.6rem;background:var(--soft);color:var(--soft-ink);padding:.55rem .1rem;font-weight:600;font-size:.82rem;cursor:pointer}
+#selBar .sba button.dg{background:rgba(220,38,38,.12);color:#dc2626}
+.lnk{border:0;background:none;color:var(--acc);font-weight:600;font-size:.85rem;cursor:pointer;padding:.2rem .3rem}
+#mSaved.flt{box-shadow:0 0 0 3px #f59e0b inset}
+.dtools{display:grid;grid-template-columns:repeat(4,1fr);gap:.35rem;margin-bottom:.45rem}
+.dtools button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:.6rem;padding:.55rem 0;font-weight:700;cursor:pointer}
+.dtools button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.dcols{display:flex;gap:.5rem;align-items:center;margin-bottom:.55rem}
+.dcols [data-c]{width:2rem;height:2rem;border-radius:50%;border:2px solid var(--line);cursor:pointer}.dcols [data-c].on{outline:3px solid var(--acc);outline-offset:2px}
+.dcols .lnk{margin-left:auto}
+.inb{display:flex;gap:.4rem;align-items:flex-start}.inb>input,.inb>textarea{flex:1;min-width:0}
+.ib{flex:none;width:2.9rem;height:2.9rem;border-radius:.7rem;border:1px solid var(--line);background:var(--soft);color:var(--soft-ink);font-size:1.25rem;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ib svg{width:1.4rem;height:1.4rem}.ib.rec{background:#dc2626;color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;margin-bottom:.8rem}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:.8rem;padding:.6rem .4rem;text-align:center}
+.stat b{display:block;font-size:1.3rem;font-variant-numeric:tabular-nums;line-height:1.2}.stat span{font-size:.72rem;color:var(--mute)}
+.bar{display:flex;align-items:center;gap:.5rem;margin:.35rem 0;font-size:.85rem}.bar .bl{width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .bt{flex:1;height:.7rem;background:var(--line);border-radius:99px;overflow:hidden}.bar .bt i{display:block;height:100%;border-radius:99px}.bar b{min-width:1.6rem;text-align:right}
+.days{display:flex;gap:3px;align-items:flex-end;height:110px;margin-bottom:.3rem}.dc{flex:1;display:flex;flex-direction:column;align-items:center;height:100%}
+.dcol{flex:1;width:100%;display:flex;flex-direction:column;justify-content:flex-end;background:var(--line);border-radius:4px;overflow:hidden}.dcol i{display:block;width:100%}
+.dc span{font-size:.62rem;color:var(--mute);margin-top:2px}.lg{display:inline-block;width:.6rem;height:.6rem;border-radius:2px;margin-right:.25rem;vertical-align:middle}
+.prog{height:.6rem;background:var(--line);border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
+.chips{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.2rem;margin-bottom:.7rem;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:.4rem .8rem;font-size:.82rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:.35rem}
+.chips button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.chips .dot{width:.6rem;height:.6rem;border-radius:50%}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin-top:.6rem}
+.photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:.6rem;cursor:pointer;background:var(--bg)}
+.photos .add{aspect-ratio:1;border:2px dashed var(--line);border-radius:.6rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;color:var(--mute);font-size:.72rem;font-weight:600;cursor:pointer;background:none}
+.photos .add svg{width:1.5rem;height:1.5rem}
+.photos img.aft{outline:3px solid #16a34a;outline-offset:-3px}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}.ba figure{margin:0}.ba img,.ba .noimg{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:.6rem;background:var(--bg);display:block;cursor:pointer}
+.ba .noimg{display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mute);font-size:.8rem;border:2px dashed var(--line);cursor:default;padding:.5rem}
+.ba figcaption{text-align:center;font-size:.8rem;font-weight:700;margin-top:.25rem}
+#dlg input[type=time]{width:100%;box-sizing:border-box;min-height:2.9rem}
+.jobbar{position:absolute;left:.8rem;right:4.4rem;top:4.1rem;z-index:5;display:none;align-items:center;gap:.5rem;background:var(--card);border:2px solid #f59e0b;border-radius:.9rem;padding:.45rem .5rem .45rem .75rem;box-shadow:var(--shadow);font-size:.88rem}
+.jobbar.on{display:flex}.jobbar .t2{font-size:.72rem;color:var(--mute)}.jobbar .x{width:2rem;height:2rem}
+.mk .mjn{position:absolute;left:50%;top:-1.55rem;transform:translateX(-50%);background:#1e3a5f;color:#fff;font-size:.66rem;font-weight:800;min-width:1.15rem;height:1.15rem;padding:0 .2rem;border-radius:99px;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff}
+.mcba{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-top:.5rem}.mcba figure{margin:0}.mcba img,.mcba .noimg{width:100%;height:5.6rem;object-fit:cover;border-radius:.5rem;background:var(--bg);display:block}.mcba .noimg{display:flex;align-items:center;justify-content:center;font-size:.72rem;color:var(--mute);border:1.5px dashed var(--line)}.mcba figcaption{font-size:.7rem;font-weight:700;text-align:center}
+.qwide{grid-column:1/-1;flex-direction:row!important;justify-content:center;gap:.5rem!important;padding:.8rem!important;font-size:.9rem!important}
+.olink{display:flex;align-items:center;gap:.75rem;width:100%;border:0;border-radius:1rem;padding:1rem;margin-bottom:.6rem;color:#fff;text-align:left;cursor:pointer;box-shadow:var(--shadow)}
+.olink svg{width:2rem;height:2rem;flex:none}.olink b{display:block;font-size:1.05rem}.olink span{font-size:.8rem;opacity:.9}
+.wide{grid-column:1/-1;flex-direction:row!important;justify-content:center;gap:.5rem!important;padding:.85rem .5rem!important;font-size:.85rem!important;background:#1e3a5f!important;color:#fff!important}
+.wide svg{color:#f59e0b}
+.pview img{width:100%;border-radius:.8rem;display:block}
+.prog{height:.5rem;border-radius:99px;background:var(--line);overflow:hidden;margin:.6rem 0}
+.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s linear}
+.mcard .big{font-size:1.3rem}
+header .trk{font-size:.75rem;padding:.2rem .55rem;border-radius:99px;background:#dc2626;color:#fff;display:none;animation:blink 1.4s infinite}
+header .trk.on{display:inline-block}
+@keyframes blink{50%{opacity:.55}}
+select.sm{padding:.5rem .7rem;font-size:.9rem}
+</style>
+</head>
+<body>
+<div id="splash">
+  <div class="sp-in">
+    <svg class="sp-emb" viewBox="0 0 120 120">
+      <circle class="sp-ring" cx="60" cy="60" r="40" fill="none" stroke="#e2e8f0" stroke-width="3" transform="rotate(-90 60 60)"/>
+      <path class="sp-tick" d="M60 22v6M60 92v6M22 60h6M92 60h6" stroke="#e2e8f0" stroke-width="3"/>
+      <g class="sp-needle"><polygon points="60,30 71,60 49,60" fill="#f59e0b"/><polygon points="60,90 71,60 49,60" fill="#e2e8f0"/><circle cx="60" cy="60" r="4.5" fill="#1e3a5f"/></g>
+    </svg>
+    <div class="sp-title">OEDAŞ</div>
+    <div class="sp-sub">Elektrik dağıtım saha asistanı</div>
+  </div>
+  <div class="sp-dev"><span>Tasarlayan ve geliştiren</span><b>Ahmet Berkant ÖNCE</b><div class="sp-line"></div></div>
+  <div class="sp-ver" id="spVer"></div>
+</div>
+<div id="app">
+  <header>
+    <svg class="logo" id="hLogo" viewBox="0 0 120 120"></svg>
+    <h1 id="title">OEDAŞ</h1>
+    <span class="live" id="liveBadge">● CANLI</span>
+    <span class="trk" id="trkBadge">● İZ</span>
+    <button class="tour-b" id="tourBadge">● TUR</button>
+    <button class="hbtn" id="oedasBtn" aria-label="OEDAŞ bağlantıları"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button>
+    <button class="hbtn" id="aboutBtn" aria-label="Hakkında"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
+  </header>
+  <main id="main">
+    <div class="banner" id="clipBanner">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+      <div class="tx"><b>Panoda koordinat var</b><span id="clipTxt"></span></div>
+      <button class="btn sm" id="clipOpen">Aç</button>
+      <button class="x" id="clipClose" aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+
+    <!-- KONUMUM -->
+    <section class="view on" id="v-konum">
+      <div class="card">
+        <button class="btn" id="locBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg><span>Konumumu bul</span></button>
+        <div class="sw" id="liveSw" style="border:0;padding-bottom:0">
+          <div class="tx"><div>Canlı takip</div><div class="t2">Hareket ettikçe koordinatlar güncellenir</div></div>
+          <div class="tog" id="liveTog"></div>
+        </div>
+        <div class="hint" id="locMsg"></div>
+        <div class="quick">
+          <button class="act" id="qRecord"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Saha kaydı</button>
+          <button class="act" id="qAvg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Hassas ölçüm</button>
+          <button class="act" id="qTrack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h6a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h6"/></svg>İz kaydı</button>
+          <button class="act hl" id="qTour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 21V10a3 3 0 0 1 6 0"/><path d="M15 10h3l-1.5 3"/><path d="M5 21h8"/><circle cx="16.5" cy="15" r=".8" fill="currentColor"/></svg>Güzergah turu</button>
+          <button class="act qwide" id="qBakim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>Planlı bakım</button>
+        </div>
+      </div>
+      <div class="card today" id="today" style="display:none"></div>
+      <div id="locOut"></div>
+    </section>
+
+    <!-- ARA -->
+    <section class="view" id="v-ara">
+      <div class="card">
+        <label class="lbl" for="q">Koordinat, adres ya da yer adı</label>
+        <input type="search" id="q" placeholder="41.0082, 28.9784  ·  Kadıköy İskelesi" autocomplete="off" enterkeyhint="search">
+        <div class="row" style="margin-top:.6rem">
+          <button class="btn" id="qBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Bul</button>
+          <button class="btn soft" id="pasteBtn" style="flex:.55"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>Yapıştır</button>
+        </div>
+        <div class="hint" id="qMsg">Desteklenenler: <b>41.0082, 28.9784</b> · <b>41°00'29.5"N 28°58'42.2"E</b> · <b>35T 666371 4541552</b> (UTM) · <b>ITRF DOM 30 Y 414058 X 4541987</b> (tapu/kadastro, ED50 de olur) · Google Maps linki · adres ya da yer adı</div>
+      </div>
+      <div id="qOut"></div>
+    </section>
+
+    <!-- HARİTA -->
+    <section class="view" id="v-harita">
+      <div id="map">
+        <svg class="ov" id="mapOv"></svg>
+        <div id="mapMk"></div>
+        <svg class="cross" id="mapCross" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><path d="M12 2v8M12 14v8M2 12h8M14 12h8"/></svg>
+        <div class="attr" id="mapAttr"></div>
+      </div>
+      <div class="jobbar" id="jobBar"></div>
+      <div class="mapsearch"><input type="search" id="mapQ" placeholder="Haritada ara…" enterkeyhint="search" autocomplete="off"></div>
+      <div class="mapbtns">
+        <button id="mzIn" aria-label="Yakınlaş">+</button>
+        <button id="mzOut" aria-label="Uzaklaş">−</button>
+        <button id="mMe" aria-label="Konumuma git"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg></button>
+        <button id="mLayer" aria-label="Uydu görünümü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 2 10 5-10 5L2 7l10-5z"/><path d="m2 12 10 5 10-5M2 17l10 5 10-5"/></svg></button>
+        <button id="mMeas" aria-label="Hat ve alan ölç"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg></button>
+        <button id="mSaved" aria-label="Kayıtlı noktaları göster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
+      </div>
+      <div class="card mapcard" id="mapCard"></div>
+    </section>
+
+    <!-- NOKTALAR -->
+    <section class="view" id="v-noktalar">
+      <div class="seg" id="ptSeg"><button data-k="saved" class="on">Kayıtlı</button><button data-k="hist">Geçmiş</button><button data-k="trk">İzler</button><button data-k="tur">Turlar</button><button data-k="shp">Hat/Alan</button></div>
+      <input type="search" id="ptQ" placeholder="Listede ara…" autocomplete="off" style="margin-bottom:.6rem">
+      <div class="chips" id="ptTypes"></div>
+      <div class="chips" id="ptStatus"></div>
+      <div id="ptProjWrap" class="row" style="margin-bottom:.7rem"><select id="ptProj" class="sm"></select><select id="ptSort" class="sm" style="flex:.75"><option value="new">↓ En yeni</option><option value="near">📍 En yakın</option><option value="az">A → Z</option><option value="old">⏳ En uzun bekleyen</option></select><button class="btn ghost sm" id="selBtn" style="flex:.45">Seç</button></div>
+      <div class="card list" id="ptList"></div>
+      <button class="btn" id="repBtn" style="margin-bottom:.5rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Fotoğraflı rapor (PDF)</button>
+      <div class="row" id="ptActs">
+        <button class="btn soft sm" id="expCsv">Excel (CSV)</button>
+        <button class="btn soft sm" id="expKml">Google Earth (KML)</button>
+        <button class="btn soft sm" id="expGpx">GPX</button>
+      </div>
+      <div class="row" style="margin-top:.5rem">
+        <button class="btn ghost sm" id="impBtn">İçe aktar</button>
+        <button class="btn ghost sm" id="packBtn">Ekip paketi</button>
+        <button class="btn danger sm" id="clrHist" style="display:none">Geçmişi temizle</button>
+      </div>
+      <div class="card list" id="trkList" style="margin-top:.8rem;display:none"></div>
+      <input type="file" id="ovlFile" accept=".kml,.kmz,.gpx,.geojson,.json,application/geo+json,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz,application/gpx+xml" hidden>
+      <input type="file" id="impFile" accept=".kml,.gpx,.csv,.json,.geojson,.txt,application/vnd.google-earth.kml+xml,application/gpx+xml,text/csv,application/json,text/plain" hidden>
+    </section>
+
+    <!-- ARAÇLAR -->
+    <section class="view" id="v-araclar">
+      <div class="card">
+        <h2>Saha araçları</h2>
+        <div class="tools">
+          <button class="act wide" id="toolOedas"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>OEDAŞ: Planlı kesinti · Aydınlatma kararları</button>
+          <button class="act" id="toolCompass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m12 5 2.5 7h-5z" fill="currentColor"/><path d="m12 19-2.5-7h5z"/></svg>Pusula</button>
+          <button class="act" id="toolLevel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="8" width="20" height="8" rx="4"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M8.5 9v6M15.5 9v6"/></svg>Su terazisi</button>
+          <button class="act" id="toolWa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Konumu WhatsApp'a</button>
+          <button class="act" id="toolDay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Gün sonu raporu</button>
+          <button class="act" id="toolRoute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg>İş rotası</button>
+          <button class="act" id="toolStats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>İstatistik</button>
+          <button class="act" id="toolOffline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Çevrimdışı harita</button>
+          <button class="act" id="toolPack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Ekip paketi</button>
+          <button class="act" id="toolGeoPhoto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Fotoğraftan nokta</button>
+          <button class="act" id="toolParcel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>Ada / Parsel</button>
+          <button class="act" id="toolScan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 8v8M11 8v8M14 8v8M17 8v8"/></svg>Barkod okut</button>
+          <button class="act" id="toolStore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5.5" rx="8" ry="2.8"/><path d="M4 5.5v6c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8v-6M4 11.5v6c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8v-6"/></svg>Depolama</button>
+          <button class="act" id="toolCbs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M7 6h10M8 10h8"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="19" r="1.6"/></svg>CBS direkleri</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Toplu koordinat dönüştürme</h2>
+        <textarea id="bcIn" class="mono" rows="5" placeholder="Excel'den ya da listeden yapıştır, her satıra bir nokta:&#10;P1  543167.20  4402183.87&#10;P2  543210.55  4402250.10&#10;39.752626, 30.503693"></textarea>
+        <div class="row" style="margin-top:.5rem"><div><label class="lbl">Kaynak</label><select id="bcSrc" class="sm"></select></div><div id="bcCmW" style="flex:.55"><label class="lbl">DOM</label><select id="bcCm" class="sm"><option>27</option><option selected>30</option><option>33</option><option>36</option><option>39</option><option>42</option><option>45</option></select></div><div id="bcZoneW" style="flex:.55;display:none"><label class="lbl">Dilim</label><select id="bcZone" class="sm"><option>35</option><option selected>36</option><option>37</option><option>38</option></select></div></div>
+        <div class="row" style="margin-top:.5rem"><div><label class="lbl">Hedef</label><select id="bcDst" class="sm"></select></div><div id="bcCmTW" style="flex:.55;display:none"><label class="lbl">DOM</label><select id="bcCmT" class="sm"><option value="0">Oto</option><option>27</option><option>30</option><option>33</option><option>36</option><option>39</option><option>42</option><option>45</option></select></div></div>
+        <button class="btn" id="bcGo" style="margin-top:.7rem">Dönüştür</button>
+        <div id="bcOut"></div>
+      </div>
+      <div class="card">
+        <h2>Mesafe ve yön</h2>
+        <label class="lbl">Başlangıç (A)</label>
+        <select id="dA"></select>
+        <input id="dAin" placeholder="Koordinat gir" style="margin-top:.4rem;display:none">
+        <label class="lbl" style="margin-top:.7rem">Varış (B)</label>
+        <select id="dB"></select>
+        <input id="dBin" placeholder="Koordinat gir" style="margin-top:.4rem;display:none">
+        <button class="btn" id="dBtn" style="margin-top:.8rem">Hesapla</button>
+        <div id="dOut"></div>
+      </div>
+      <div class="card">
+        <h2>Görünüm</h2>
+        <label class="lbl">Tema</label>
+        <div class="seg" id="setTheme"><button data-v="auto">Otomatik</button><button data-v="light">Açık</button><button data-v="dark">Koyu</button></div>
+        <label class="lbl">Yazı boyutu</label>
+        <div class="seg" id="setFs"><button data-v="1">Normal</button><button data-v="1.15">Büyük</button><button data-v="1.3">Çok büyük</button></div>
+      </div>
+      <div class="card">
+        <h2>Gösterilecek koordinat biçimleri</h2>
+        <div id="setFmts"></div>
+      </div>
+      <div class="card">
+        <h2>Davranış</h2>
+        <label class="lbl" for="setUser">Rapor ve fotoğraflarda görünecek adın</label>
+        <input id="setUser" placeholder="Ad Soyad / Ekip" autocomplete="off" style="margin-bottom:.4rem">
+        <div id="setBeh"></div>
+      </div>
+      <div class="card">
+        <h2>Yedek</h2>
+        <div class="row">
+          <button class="btn soft sm" id="bkOut">Yedek al</button>
+          <button class="btn soft sm" id="bkIn">Yedekten yükle</button>
+        </div>
+        <div class="hint" id="bkInfo">Telefon değiştirirken kayıtlı noktaları ve ayarları taşımak için.</div>
+        <div class="sw" id="bkAuto"><div class="tx"><div>Haftalık otomatik yedek</div><div class="t2">Noktalar, fotoğraflar ve izler her hafta İndirilenler/OEDAS Pusula klasörüne kaydedilir</div></div><div class="tog"></div></div>
+      </div>
+      <div class="card">
+        <h2>Güncelleme</h2>
+        <button class="btn soft sm" id="updBtn">Yeni sürüm var mı? Denetle</button>
+        <div class="hint" id="updInfo"></div>
+      </div>
+      <div class="card about" id="aboutCard"></div>
+      <div class="foot">Adres: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları (Nominatim) · Rakım: Open-Meteo · Uydu: © Esri<br>ED50 değerleri ortalama datum parametreleriyle yaklaşıktır (±5–10 m).</div>
+    </section>
+  </main>
+  <div id="selBar"></div>
+  <nav id="nav">
+    <button data-v="konum" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.4 7-12a7 7 0 1 0-14 0c0 5.6 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>Konumum</button>
+    <button data-v="ara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Ara</button>
+    <button data-v="harita"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 4-6 2v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Harita</button>
+    <button data-v="noktalar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Noktalar</button>
+    <button data-v="araclar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Araçlar</button>
+  </nav>
+</div>
+
+<div id="tour">
+  <div class="tr-top"><div class="tx"><div class="tr-name" id="trName"></div><div class="tr-stats"><span id="trDist">0 km</span> · <span id="trDur">0:00</span> · <span id="trSpd">— km/sa</span></div></div><span class="chip" id="trGps">GPS…</span><button class="x" id="trMin" aria-label="Küçült"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg></button></div>
+  <div id="trBtns"></div>
+  <div id="trWarn"></div>
+  <div class="tr-last" id="trLast"></div>
+  <div class="row"><button class="btn ghost" id="trUndo">↶ Son işareti geri al</button><button class="btn danger" id="trEnd">■ Turu bitir</button></div>
+</div>
+<div class="back" id="sback"></div>
+<div class="sheet" id="sheet"><div class="grab"></div><div class="sh"><h3 id="shTitle"></h3><button class="x" id="shClose" aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="shBody"></div></div>
+<div class="back dback" id="dback"></div>
+<div class="dlg" id="dlg"></div>
+<div class="toast" id="toast"></div>
+
+<script src="qr.js?v=4.15"></script>
+<script src="geo.js?v=4.15"></script>
+<script src="ios-shim.js?v=4.15"></script>
+<script src="js/00-giris.js?v=4.15"></script>
+<script src="js/01-cekirdek.js?v=4.15"></script>
+<script src="js/02-konum.js?v=4.15"></script>
+<script src="js/03-harita.js?v=4.15"></script>
+<script src="js/04-noktalar.js?v=4.15"></script>
+<script src="js/05-araclar.js?v=4.15"></script>
+<script src="js/06-tur.js?v=4.15"></script>
+<script src="js/07-v40.js?v=4.15"></script>
+<script src="js/08-v41.js?v=4.15"></script>
+<script src="js/09-v42.js?v=4.15"></script>
+<script src="js/10-v45.js?v=4.15"></script>
+<script src="js/11-v46.js?v=4.15"></script>
+<script src="js/12-v47.js?v=4.15"></script>
+<script src="js/13-v48.js?v=4.15"></script>
+<script src="js/14-v411.js?v=4.15"></script>
+<script src="js/15-senkron.js?v=4.15"></script>
+<script src="js/99-baslangic.js?v=4.15"></script>
+</body>
+</html>
