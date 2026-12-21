@@ -174,7 +174,7 @@ const SYNC = (() => {
       <div class="row" style="margin-top:.6rem"><button class="btn sm" id="sySave">Kaydet ve dene</button></div>
       <div class="hint" id="syMsg"></div></div>
       <div class="card" id="syShare" style="${ready() ? '' : 'display:none'}"><h2>Ekip arkadaşını ekle</h2>
-        <div class="hint" style="margin-top:0">Arkadaşın kendi telefonunda Araçlar &amp; Ayarlar → Ekip senkronu → Kur → <b>QR kodunu okut</b>'a dokunsun.</div>
+        <div class="hint" style="margin-top:0">Arkadaşın kendi telefonunda Araçlar → Ayarlar → Ekip senkronu → Kur → <b>QR kodunu okut</b>'a dokunsun.</div>
         <div class="qrbox"><canvas id="syQR"></canvas></div>
         <div class="hint">Bu kodda ekip anahtarı var; yalnızca ekibe göster, gruplara atma.</div></div>
       <div class="card"><h2>Nasıl çalışır?</h2>
@@ -208,8 +208,8 @@ const SYNC = (() => {
   function mount() {
     if ($('#syncCard')) return;
     const bk = $('#bkInfo') && $('#bkInfo').closest('.card'); if (!bk) return;
-    const c = document.createElement('div'); c.className = 'card'; c.id = 'syncCard';
-    c.innerHTML = `<h2>Ekip senkronu</h2><div class="hint" id="syInfo" style="margin-top:0"></div>
+    const c = document.createElement('div'); c.className = 'card'; c.id = 'syncCard'; c.dataset.pg = 'senkron'; c.hidden = PG !== 'senkron';
+    c.innerHTML = `<div class="hint" id="syInfo" style="margin-top:0"></div>
       <div class="sw" id="syOn"><div class="tx"><div>Otomatik eşitle</div><div class="t2">Google Drive üzerinden, birkaç dakikada bir</div></div><div class="tog"></div></div>
       <div class="row" style="margin-top:.5rem"><button class="btn soft sm" id="sySet">Kur</button><button class="btn soft sm" id="syNow">Şimdi eşitle</button></div>`;
     bk.parentNode.insertBefore(c, bk);

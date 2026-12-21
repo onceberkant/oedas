@@ -47,7 +47,7 @@ $('#repBtn').onclick = async () => {
 function fillDistSel(keepA, keepB) {
   for (const id of ['dA', 'dB']) {
     const sel = $('#' + id), prev = (id === 'dA' ? keepA : keepB) ?? sel.value;
-    let h = `<option value="me">📍 Konumum${me ? '' : ' (bulunmadı)'}</option><option value="man">✏️ Elle koordinat gir</option>`;
+    let h = `<option value="me">Konumum${me ? '' : ' (bulunmadı)'}</option><option value="man">Elle koordinat gir</option>`;
     if (saved.length) h += `<optgroup label="Kayıtlı noktalar">${saved.map(s => `<option value="sv:${s.id}">★ ${esc(s.name)}</option>`).join('')}</optgroup>`;
     if (prev && prev.startsWith('pt:')) h += `<option value="${esc(prev)}">📌 Seçilen nokta</option>`;
     sel.innerHTML = h;
@@ -120,10 +120,11 @@ function renderSettings() {
     ['clip', 'Panodaki koordinatı algıla', 'Kopyaladığın koordinat ya da Maps linkini uygulamayı açınca gösterir'],
     ['shareAddr', 'Paylaşırken adresi ekle', ''],
     ['shareLink', 'Paylaşırken Google Maps linki ekle', ''],
-    ['shareCode', 'Paylaşırken UTM ve Plus Code ekle', '']
+    ['shareCode', 'Paylaşırken UTM ve Plus Code ekle', ''],
+    ['zoomBtns', 'Haritada + / − düğmeleri', 'Eldivenle ya da tek elle kullanırken; kapalıyken iki parmakla yakınlaştırılır']
   ];
   $('#setBeh').innerHTML = beh.map(b => `<div class="sw" data-b="${b[0]}"><div class="tx"><div>${b[1]}</div>${b[2] ? `<div class="t2">${b[2]}</div>` : ''}</div><div class="tog ${S[b[0]] ? 'on' : ''}"></div></div>`).join('');
-  $$('#setBeh [data-b]').forEach(r => r.onclick = () => { S[r.dataset.b] = !S[r.dataset.b]; saveS(); renderSettings(); });
+  $$('#setBeh [data-b]').forEach(r => r.onclick = () => { S[r.dataset.b] = !S[r.dataset.b]; saveS(); renderSettings(); if (r.dataset.b === 'zoomBtns') applyTheme(); });
 }
 
 /* ---------- SAHA ARAÇLARI: Su terazisi ve Pusula ---------- */
@@ -245,7 +246,7 @@ function compassSheet(preTgt) {
   });
 }
 $('#toolLevel').onclick = levelSheet;
-$('#toolCompass').onclick = compassSheet;
+$('#toolCompass').onclick = () => compassSheet();
 
 /* ---------- HASSAS (ORTALAMALI) ÖLÇÜM ---------- */
 function avgSheet() {
@@ -454,7 +455,7 @@ let splashDone = false; const afterSplash = [];
 (function () {
   $('#spVer').textContent = 'Sürüm ' + APP.ver;
   const sp = $('#splash');
-  setTimeout(() => { sp.classList.add('out'); setTimeout(() => { sp.remove(); splashDone = true; afterSplash.splice(0).forEach(f => { try { f(); } catch { } }); }, 450); }, 5000);
+  setTimeout(() => { sp.classList.add('out'); setTimeout(() => { sp.remove(); splashDone = true; applyTheme(); afterSplash.splice(0).forEach(f => { try { f(); } catch { } }); }, 450); }, 5000);
 })();
 afterSplash.push(async () => {
   if (!S.askedName && !S.userName) {

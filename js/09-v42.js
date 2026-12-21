@@ -44,7 +44,7 @@ function mapFilterSheet() {
   const cnt = { all: saved.length, open: saved.filter(isOpen).length, status: saved.filter(s => s.status).length, list: filteredSaved().length, none: 0 };
   const cur = S.showSaved ? (S.mapFilter || 'all') : 'none';
   openSheet('Haritada göster', `<div class="card list">${Object.entries(MAPF).map(([k, t]) => `<div class="it" data-f="${k}"><div class="tx"><div class="t1">${t}</div>${k === 'list' ? '<div class="t2">Tip, proje ve durum seçimi Noktalar sekmesinden yapılır</div>' : ''}</div><div class="rt">${k !== 'none' ? cnt[k] : ''}${cur === k ? ' <b style="color:var(--acc);font-size:1.2rem">✓</b>' : ''}</div></div>`).join('')}</div>
-    <div class="card"><div class="sw" id="mfCol" style="border:0"><div class="tx"><div>Durum renkleriyle göster</div><div class="t2">🔴 bildirildi · 🟠 ekipte · 🟢 onarıldı; durumu olmayanlar tip renginde</div></div><div class="tog ${S.mapStatusColor ? 'on' : ''}"></div></div></div>`, b => {
+    <div class="card"><div class="sw" id="mfCol" style="border:0"><div class="tx"><div>Durum renkleriyle göster</div><div class="t2">Kırmızı bildirildi, turuncu ekipte, yeşil onarıldı; durumu olmayanlar tip renginde</div></div><div class="tog ${S.mapStatusColor ? 'on' : ''}"></div></div></div>`, b => {
     b.querySelectorAll('[data-f]').forEach(it => it.onclick = () => {
       const k = it.dataset.f;
       if (k === 'none') S.showSaved = false; else { S.showSaved = true; S.mapFilter = k; }
@@ -107,18 +107,17 @@ function renderToday() {
   const nNew = saved.filter(s => s.ts >= t0).length, nFix = saved.filter(s => (s.statusLog || []).some(l => l.st === 'onarildi' && l.ts >= t0)).length;
   const nx = routeNext();
   const aj = activeJob();
-  if (!saved.length && !nx && !aj) { el.style.display = 'none'; return; }
-  el.style.display = '';
-  el.innerHTML = `<h2>Bugün · ${new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' })}</h2>
-    <div class="tdy">
-      <button data-t="open"><b style="color:${op.length ? '#dc2626' : 'var(--ok)'}">${op.length}</b><span>Açık arıza</span></button>
-      <button data-t="new"><b>${nNew}</b><span>Bugün kayıt</span></button>
-      <button data-t="fix"><b style="color:#16a34a">${nFix}</b><span>Bugün onarıldı</span></button>
-    </div>
-    ${aj ? (() => { const os = outState(aj), G = jobProgress(aj), red = os && os.over; return `<button class="tdw" data-t="job" style="background:${red ? 'rgba(220,38,38,.12)' : 'rgba(245,158,11,.16)'};color:${red ? '#b91c1c' : '#92400e'}">🔧 <b>Bakım: ${esc(aj.name)}</b> · ${G ? `${G.k}/${G.n} direk` : jobPts(aj).length + ' direk'}${os && os.k === 'off' ? ` · ⚡ ${durTxt(Date.now() - aj.off.ts)}${red ? ' · süre aşıldı' : ''}` : aj.out && !safeDone(aj) ? ` · 5 kural ${SAFE5.filter(([k]) => aj.safe && aj.safe[k]).length}/5` : ''}<span>›</span></button>`; })() : ''}
-    ${mtDue(7).length ? `<button class="tdw" data-t="mt" style="background:rgba(217,119,6,.12);color:#b45309">🔧 <b>${mtDue(7).length} noktanın</b> periyodik kontrolü geldi<span>›</span></button>` : ''}
-    ${od.length ? `<button class="tdw" data-t="od">⏰ <b>${od.length} arıza</b> ${REMIND_DAYS} günden uzun süredir bekliyor<span>›</span></button>` : ''}
-    ${nx ? `<div class="tdr"><div style="flex:1;min-width:0"><div class="t2">🗺 Rotada sıradaki · ${(ROUTE.done || []).length}/${ROUTE.ids.length} tamam</div><div class="t1">${esc(nx.name)}${me ? ' · ' + GEO.fmtDist(GEO.distance([me.lat, me.lon], [nx.lat, nx.lon])) : ''}</div></div><button class="btn sm" data-t="go">${ICON.nav} Git</button><button class="btn soft sm" data-t="rt">Rota</button></div>` : ''}`;
+  const os = aj ? outState(aj) : null, G = aj ? jobProgress(aj) : null, due = mtDue(7).length;
+  /* 4.16: yalnızca söyleyecek bir şey varsa satır çıkar */
+  const row = (t, h, s, c) => `<button data-t="${t}">${c ? `<i class="pdot" style="background:${c}"></i>` : ''}<span class="tx"><b>${h}</b>${s ? `<small>${s}</small>` : ''}</span><i class="go">›</i></button>`;
+  const L = [];
+  if (aj) L.push(row('job', esc(aj.name), ['Bakım · ' + (G ? `${G.k}/${G.n} direk` : jobPts(aj).length + ' direk'), os && os.k === 'off' ? `enerji ${durTxt(Date.now() - aj.off.ts)} kesik${os.over ? ', süre aşıldı' : ''}` : aj.out && !safeDone(aj) ? `5 kural ${SAFE5.filter(([k]) => aj.safe && aj.safe[k]).length}/5` : ''].filter(Boolean).join(' · '), os && os.over ? '#dc2626' : '#f59e0b'));
+  if (nx) L.push(`<div class="nxr">${row('rt', esc(nx.name), `Rotada sıradaki · ${(ROUTE.done || []).length}/${ROUTE.ids.length}${me ? ' · ' + GEO.fmtDist(GEO.distance([me.lat, me.lon], [nx.lat, nx.lon])) : ''}`)}<button class="btn sm" data-t="go">Git</button></div>`);
+  if (op.length) L.push(row(od.length ? 'od' : 'open', `${op.length} açık arıza`, od.length ? `${od.length === op.length ? 'Hepsi' : od.length + ' tanesi'} ${REMIND_DAYS} günden uzun süredir bekliyor` : '', '#dc2626'));
+  if (due) L.push(row('mt', `${due} periyodik kontrol`, 'Zamanı geldi', '#d97706'));
+  if (nNew || nFix) L.push(row('new', 'Bugün', [nNew ? nNew + ' kayıt' : '', nFix ? nFix + ' onarım' : ''].filter(Boolean).join(' · ')));
+  el.style.display = L.length ? '' : 'none';
+  el.innerHTML = L.length ? `<div class="rows">${L.join('')}</div>` : '';
   el.querySelectorAll('[data-t]').forEach(x => x.onclick = () => {
     const t = x.dataset.t;
     if (t === 'open' || t === 'od') { ptMode = 'saved'; ptStat = 'open'; ptType = ''; ptProj = ''; S.sort = t === 'od' ? 'old' : S.sort; go('noktalar'); }
@@ -134,7 +133,7 @@ function remindOnce() {
   const od = overdue(), today = dayKey(Date.now());
   if (!od.length || S.lastRemind === today) return;
   S.lastRemind = today; saveS();
-  dialog(`<h3>⏰ Bekleyen arızalar</h3><div class="hint" style="margin-top:0">${od.length} arıza ${REMIND_DAYS} günden uzun süredir onarılmadı.</div>
+  dialog(`<h3>Bekleyen arızalar</h3><div class="hint" style="margin-top:0">${od.length} arıza ${REMIND_DAYS} günden uzun süredir onarılmadı.</div>
     <div class="card list" style="margin:.5rem 0">${od.slice(0, 5).map(s => `<div class="it"><div class="ic" style="background:${STATUS[s.status].c};color:#fff">${ICON.pin}</div><div class="tx"><div class="t1">${esc(s.name)}</div><div class="t2">${STATUS[s.status].n} · ${Math.floor((Date.now() - (s.statusTs || s.ts)) / 864e5)} gün${s.addr ? ' · ' + esc(shortAddr(s.addr).split(',')[0]) : ''}</div></div></div>`).join('')}${od.length > 5 ? `<div class="hint" style="padding:.4rem .8rem">… ve ${od.length - 5} tane daha</div>` : ''}</div>
     <div class="row"><button class="btn ghost" data-r="0">Tamam</button><button class="btn" data-r="1">Listeyi aç</button></div>`,
     d => d.querySelectorAll('[data-r]').forEach(b => b.onclick = () => closeDlg(b.dataset.r === '1'))).then(v => {

@@ -1,8 +1,8 @@
 /* OEDAŞ web — çevrimdışı açılış.
    Yalnızca uygulamanın kendi dosyaları saklanır; dış servisler (harita karoları, adres, hava, Drive) saklanmaz.
    Strateji: önce ağ (her zaman güncel sürüm), ağ yoksa önbellek. Önbellek adı sürüme bağlıdır. */
-const CACHE = 'oedas-4.15';
-const FILES = ["./", "./index.html", "./manifest.webmanifest", "./apple-touch-icon.png", "./icon-192.png", "./geo.js?v=4.15", "./ios-shim.js?v=4.15", "./qr.js?v=4.15", "./js/00-giris.js?v=4.15", "./js/01-cekirdek.js?v=4.15", "./js/02-konum.js?v=4.15", "./js/03-harita.js?v=4.15", "./js/04-noktalar.js?v=4.15", "./js/05-araclar.js?v=4.15", "./js/06-tur.js?v=4.15", "./js/07-v40.js?v=4.15", "./js/08-v41.js?v=4.15", "./js/09-v42.js?v=4.15", "./js/10-v45.js?v=4.15", "./js/11-v46.js?v=4.15", "./js/12-v47.js?v=4.15", "./js/13-v48.js?v=4.15", "./js/14-v411.js?v=4.15", "./js/15-senkron.js?v=4.15", "./js/99-baslangic.js?v=4.15"];
+const CACHE = 'oedas-4.16';
+const FILES = ["./", "./index.html", "./manifest.webmanifest", "./apple-touch-icon.png", "./icon-192.png", "./geo.js?v=4.16", "./ios-shim.js?v=4.16", "./qr.js?v=4.16", "./js/00-giris.js?v=4.16", "./js/01-cekirdek.js?v=4.16", "./js/02-konum.js?v=4.16", "./js/03-harita.js?v=4.16", "./js/04-noktalar.js?v=4.16", "./js/05-araclar.js?v=4.16", "./js/06-tur.js?v=4.16", "./js/07-v40.js?v=4.16", "./js/08-v41.js?v=4.16", "./js/09-v42.js?v=4.16", "./js/10-v45.js?v=4.16", "./js/11-v46.js?v=4.16", "./js/12-v47.js?v=4.16", "./js/13-v48.js?v=4.16", "./js/14-v411.js?v=4.16", "./js/15-senkron.js?v=4.16", "./js/16-sade.js?v=4.16", "./js/99-baslangic.js?v=4.16"];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

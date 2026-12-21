@@ -14,7 +14,7 @@ function setStatus(s, st) {
 function statusHTML(s) {
   return `<div class="card"><h2>Arıza durumu</h2><div class="seg" id="svSt" style="margin-bottom:.4rem">
     <button data-v="">Yok</button>${Object.entries(STATUS).map(([k, v]) => `<button data-v="${k}"><span class="dot" style="display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:${v.c};margin-right:.25rem"></span>${v.n.split(' ')[0]}</button>`).join('')}</div>
-    ${(s.statusLog || []).length ? statusTimeline(s) : '<div class="hint" style="margin:0">Durum yok</div>'}</div>`;
+    ${(s.statusLog || []).length ? `<details><summary>Geçmiş</summary>${statusTimeline(s)}</details>` : ''}</div>`;
 }
 function bindStatus(b, s, after) {
   b.querySelectorAll('#svSt button').forEach(x => {

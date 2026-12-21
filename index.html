@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OEDAŞ">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="format-detection" content="telephone=no">
-<meta name="oedas-web" content="4.15">
-<meta name="theme-color" content="#1e3a5f">
+<meta name="oedas-web" content="4.16">
+<meta name="theme-color" content="#ffffff">
 <title>OEDAŞ</title>
 <style>
 :root{
@@ -287,6 +287,106 @@ header .trk{font-size:.75rem;padding:.2rem .55rem;border-radius:99px;background:
 header .trk.on{display:inline-block}
 @keyframes blink{50%{opacity:.55}}
 select.sm{padding:.5rem .7rem;font-size:.9rem}
+/* ================= 4.16: SADE GÖRÜNÜM =================
+   Tek zemin, ince çizgi, tek vurgu rengi. Kart kutusu, gölge ve renkli üst çubuk yok. */
+:root{--bg:#fff;--card:#fff;--ink:#16181b;--mute:#6b7078;--line:#e8e9eb;--soft:#f3f4f5;--soft-ink:#16181b;--shadow:none}
+html[data-theme=dark]{--bg:#101214;--card:#101214;--ink:#eef0f1;--mute:#9aa1a8;--line:#262a2e;--soft:#1c2024;--soft-ink:#eef0f1}
+[hidden]{display:none!important}
+header,html[data-theme=dark] header{background:var(--bg);color:var(--ink);border:0;padding:calc(.8rem + env(safe-area-inset-top)) 1.25rem .4rem;min-height:calc(3.6rem + env(safe-area-inset-top))}
+header h1{font-size:1.45rem;letter-spacing:-.01em}
+.hbtn,html[data-theme=dark] .hbtn{background:none;color:var(--ink);width:2.75rem;height:2.75rem;margin-right:-.7rem}
+#backBtn{margin:0 -.2rem 0 -.8rem}
+.hbtn svg{width:1.45rem;height:1.45rem}
+header .live,header .live.on{display:none}
+main{padding:.6rem 1.25rem 1.5rem}
+nav{border-top:1px solid var(--line)}
+nav button{padding:.55rem 0 .5rem}
+nav button.on{color:var(--ink)}
+.card{border:0;border-radius:0;box-shadow:none;padding:0;margin-bottom:1.5rem}
+.card h2,.gh{font-size:.85rem;text-transform:none;letter-spacing:0;color:var(--mute);font-weight:500;margin:0 0 .5rem}
+.dlg .card{margin-bottom:.6rem}
+.btn{border-radius:.8rem}.btn.sm{min-height:2.75rem}
+.btn.wa{margin-top:1rem}
+input[type=text],input[type=search],input:not([type]),textarea,select{background:var(--soft);border-color:transparent}
+.seg{background:var(--soft);border:0}
+.seg button.on,html[data-theme=dark] .seg button.on{background:var(--bg);color:var(--ink);box-shadow:none}
+.chip{border:0;background:var(--soft)}
+.chips button{border:0;background:var(--soft)}
+.chips button.on{background:var(--ink);color:var(--bg)}
+.x{border:0;background:var(--soft)}
+.ib,.dtools button,.stat,.tdy button{border-color:transparent;background:var(--soft)}
+.stat{padding:.7rem .4rem}
+.list .ic{background:var(--soft);color:var(--ink)}
+.list .it{padding:.85rem 0;min-height:3.25rem}
+.list .t1{font-weight:500}
+.sheet{padding:.5rem 1.25rem calc(1.2rem + env(safe-area-inset-bottom))}
+.sheet .sh{margin-bottom:.8rem}.sheet .sh h3{font-size:1.25rem}
+.about .dev{background:none;padding:0;color:var(--ink)}
+.about .emb{width:4.5rem;height:4.5rem}
+details>summary{cursor:pointer;color:var(--mute);font-size:.88rem;padding:.6rem 0;min-height:2.75rem;display:flex;align-items:center;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"›";margin-left:.4rem;transition:transform .15s}
+details[open]>summary::after{transform:rotate(90deg)}
+.fmore{margin-top:.4rem}
+/* satır listesi */
+.rows>button,.rows .nxr>button:first-child{display:flex;align-items:center;gap:.7rem;width:100%;min-height:3.4rem;padding:.6rem 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer}
+.rows>:last-child,.rows>:last-child>button:first-child{border-bottom:0!important}
+.rows small{color:var(--mute);font-size:.82rem}
+.rows>button>i:last-child,.rows .go{margin-left:auto;font-style:normal;color:var(--mute);font-size:1.15rem}
+.rows .tx{min-width:0;flex:1}.rows .tx b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rows .tx small{display:block}
+.rows .nxr{display:flex;align-items:center;gap:.6rem;border-bottom:1px solid var(--line)}
+.rows .nxr>button:first-child{flex:1;min-width:0;border-bottom:0}.rows .nxr .go{display:none}
+.pdot{flex:none;width:.6rem;height:.6rem;border-radius:50%}
+/* konum */
+.lrow{display:flex;align-items:center;gap:.6rem;margin-bottom:.4rem}
+.pill{display:inline-flex;align-items:center;gap:.5rem;border:0;background:none;color:var(--mute);min-height:2.75rem;padding:0;font-size:.88rem;cursor:pointer}
+.pill i{width:.55rem;height:.55rem;border-radius:50%;background:var(--line);box-shadow:inset 0 0 0 1px var(--mute)}
+.pill i.on{background:var(--ok);box-shadow:none}
+.lrow .btn{flex:1}
+#v-konum.has .lrow .btn{gap:0;flex:none;width:auto;margin-left:auto;min-height:2.75rem;padding:0;background:none;color:var(--mute);font-weight:400;font-size:0}
+#v-konum.has .lrow .btn svg{width:1.4rem;height:1.4rem}
+#locMsg:empty{display:none}
+#locMsg{margin:.2rem 0 .8rem}
+.pname{font-weight:600;color:var(--mute);margin-bottom:.15rem}
+.pt .addr{font-size:1.35rem;line-height:1.3;letter-spacing:-.01em}
+.sheet .pt .addr{font-size:1.15rem}
+.pt .meta{gap:0;font-size:.88rem;color:var(--mute);margin-top:.4rem}
+.pt .meta span+span::before{content:"·";margin:0 .4rem;color:var(--mute)}
+.pt .meta .ok{color:var(--ok)}.pt .meta .warn{color:var(--warn)}.pt .meta .bad{color:var(--bad)}
+.f0{margin-top:.6rem}.f0 .fmt{border:0;padding:.3rem 0;min-height:2.75rem}.f0 .n{display:none}.f0 .v{font-size:1.1rem}
+.fmts{border-top:0;margin-top:.8rem}
+.grid{margin-top:.7rem;gap:.2rem}
+.act{background:none;color:var(--ink);font-weight:400;font-size:.78rem;padding:.7rem .1rem;min-height:3.9rem}
+.act svg{width:1.45rem;height:1.45rem}
+.pt .act{min-width:0;overflow-wrap:anywhere}
+.act:active,.tl0:active,.rows button:active,.list .it:active{background:var(--soft)}
+.act[aria-expanded=true]{background:var(--soft)}
+.field{margin-bottom:1.2rem;flex-wrap:wrap}.field .btn{flex:1 0 auto;width:auto;padding:.8rem .6rem}
+#today .rows{border-top:1px solid var(--line)}
+/* noktalar */
+.tabs{display:flex;gap:1.25rem;overflow-x:auto;scrollbar-width:none;margin-bottom:.8rem}.tabs::-webkit-scrollbar{display:none}
+#ptSeg button{flex:none;border:0;background:none;padding:0;min-height:2.75rem;color:var(--mute);white-space:nowrap;border-bottom:2px solid transparent;cursor:pointer}
+#ptSeg button.on{color:var(--ink);font-weight:600;border-color:var(--ink)}
+.ptbar{display:flex;align-items:center;gap:.3rem;margin-bottom:.7rem;justify-content:flex-end}.ptbar input{flex:1;min-width:0}
+.ibtn{flex:none;width:2.75rem;height:2.75rem;border:0;border-radius:.8rem;background:none;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ibtn svg{width:1.45rem;height:1.45rem}.ibtn.on{background:var(--soft)}
+.list .st{font-weight:500}.st[data-st=bildirildi]{color:#dc2626}.st[data-st=ekip]{color:#b45309}.st[data-st=onarildi]{color:#15803d}
+html[data-theme=dark] .st[data-st=bildirildi]{color:#f87171}html[data-theme=dark] .st[data-st=ekip]{color:#fbbf24}html[data-theme=dark] .st[data-st=onarildi]{color:#4ade80}
+/* araçlar */
+.gh{margin:1.1rem 0 .3rem}[data-pg=""]>.gh:first-child{margin-top:0}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.2rem}
+.tl0{border:0;background:none;color:var(--ink);border-radius:.8rem;min-height:5rem;padding:.7rem .2rem;display:flex;flex-direction:column;align-items:center;gap:.45rem;font-size:.82rem;line-height:1.2;text-align:center;cursor:pointer}
+.tl0 svg{width:1.6rem;height:1.6rem;flex:none}
+/* harita: üst çubuk yok, iki düğme */
+#app.mapv header{position:absolute;z-index:6;top:calc(8.4rem + env(safe-area-inset-top));right:.8rem;padding:0;min-height:0;background:none;flex-direction:column;align-items:flex-end}
+#app.mapv.zbon header{top:calc(15rem + env(safe-area-inset-top))}
+#app.mapv header h1,#app.mapv header .hbtn{display:none}
+.mapsearch,.mapbtns{top:calc(.8rem + env(safe-area-inset-top))}.jobbar{top:calc(4.3rem + env(safe-area-inset-top))}
+.mapsearch input{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.mapbtns button{border:0;box-shadow:0 1px 4px rgba(0,0,0,.18);position:relative;width:3rem;height:3rem}
+.mapbtns .zb{display:none}#app.zbon .mapbtns .zb{display:flex;flex-direction:column;gap:.5rem}
+#mLayer.flt::after{content:"";position:absolute;right:.45rem;top:.45rem;width:.5rem;height:.5rem;border-radius:50%;background:#f59e0b}
+.mapcard{background:var(--card);border-radius:1rem;padding:1rem;box-shadow:0 2px 12px rgba(0,0,0,.2)}
 </style>
 </head>
 <body>
@@ -305,13 +405,12 @@ select.sm{padding:.5rem .7rem;font-size:.9rem}
 </div>
 <div id="app">
   <header>
-    <svg class="logo" id="hLogo" viewBox="0 0 120 120"></svg>
+    <button class="hbtn" id="backBtn" aria-label="Geri" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
     <h1 id="title">OEDAŞ</h1>
-    <span class="live" id="liveBadge">● CANLI</span>
-    <span class="trk" id="trkBadge">● İZ</span>
-    <button class="tour-b" id="tourBadge">● TUR</button>
-    <button class="hbtn" id="oedasBtn" aria-label="OEDAŞ bağlantıları"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button>
-    <button class="hbtn" id="aboutBtn" aria-label="Hakkında"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
+    <span class="live" id="liveBadge"></span>
+    <span class="trk" id="trkBadge">● İz</span>
+    <button class="tour-b" id="tourBadge">● Tur</button>
+    <button class="hbtn" id="findBtn" aria-label="Koordinat ya da adres ara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
   </header>
   <main id="main">
     <div class="banner" id="clipBanner">
@@ -323,35 +422,28 @@ select.sm{padding:.5rem .7rem;font-size:.9rem}
 
     <!-- KONUMUM -->
     <section class="view on" id="v-konum">
-      <div class="card">
+      <div class="lrow">
+        <button class="pill" id="liveSw" aria-label="Canlı takibi aç ya da kapat"><i id="liveTog"></i>Canlı takip</button>
         <button class="btn" id="locBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg><span>Konumumu bul</span></button>
-        <div class="sw" id="liveSw" style="border:0;padding-bottom:0">
-          <div class="tx"><div>Canlı takip</div><div class="t2">Hareket ettikçe koordinatlar güncellenir</div></div>
-          <div class="tog" id="liveTog"></div>
-        </div>
-        <div class="hint" id="locMsg"></div>
-        <div class="quick">
-          <button class="act" id="qRecord"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Saha kaydı</button>
-          <button class="act" id="qAvg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Hassas ölçüm</button>
-          <button class="act" id="qTrack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h6a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h6"/></svg>İz kaydı</button>
-          <button class="act hl" id="qTour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 21V10a3 3 0 0 1 6 0"/><path d="M15 10h3l-1.5 3"/><path d="M5 21h8"/><circle cx="16.5" cy="15" r=".8" fill="currentColor"/></svg>Güzergah turu</button>
-          <button class="act qwide" id="qBakim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>Planlı bakım</button>
-        </div>
       </div>
-      <div class="card today" id="today" style="display:none"></div>
+      <div class="hint" id="locMsg"></div>
       <div id="locOut"></div>
+      <div class="row field">
+        <button class="btn soft" id="qRecord"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Saha kaydı</button>
+        <button class="btn soft" id="qTour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 21V10a3 3 0 0 1 6 0"/><path d="M15 10h3l-1.5 3"/><path d="M5 21h8"/><circle cx="16.5" cy="15" r=".8" fill="currentColor"/></svg>Güzergah turu</button>
+      </div>
+      <div id="today" style="display:none"></div>
     </section>
 
     <!-- ARA -->
     <section class="view" id="v-ara">
       <div class="card">
-        <label class="lbl" for="q">Koordinat, adres ya da yer adı</label>
-        <input type="search" id="q" placeholder="41.0082, 28.9784  ·  Kadıköy İskelesi" autocomplete="off" enterkeyhint="search">
+        <input type="search" id="q" placeholder="Koordinat, adres ya da yer adı" aria-label="Koordinat, adres ya da yer adı" autocomplete="off" enterkeyhint="search">
         <div class="row" style="margin-top:.6rem">
           <button class="btn" id="qBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Bul</button>
           <button class="btn soft" id="pasteBtn" style="flex:.55"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>Yapıştır</button>
         </div>
-        <div class="hint" id="qMsg">Desteklenenler: <b>41.0082, 28.9784</b> · <b>41°00'29.5"N 28°58'42.2"E</b> · <b>35T 666371 4541552</b> (UTM) · <b>ITRF DOM 30 Y 414058 X 4541987</b> (tapu/kadastro, ED50 de olur) · Google Maps linki · adres ya da yer adı</div>
+        <div class="hint" id="qMsg"><details><summary>Hangi biçimler yazılabilir?</summary><b>41.0082, 28.9784</b> · <b>41°00'29.5"N 28°58'42.2"E</b> · <b>35T 666371 4541552</b> (UTM) · <b>ITRF DOM 30 Y 414058 X 4541987</b> (tapu/kadastro, ED50 de olur) · Google Maps linki · adres ya da yer adı</details></div>
       </div>
       <div id="qOut"></div>
     </section>
@@ -365,73 +457,50 @@ select.sm{padding:.5rem .7rem;font-size:.9rem}
         <div class="attr" id="mapAttr"></div>
       </div>
       <div class="jobbar" id="jobBar"></div>
-      <div class="mapsearch"><input type="search" id="mapQ" placeholder="Haritada ara…" enterkeyhint="search" autocomplete="off"></div>
+      <div class="mapsearch"><input type="search" id="mapQ" placeholder="Ara" enterkeyhint="search" autocomplete="off"></div>
       <div class="mapbtns">
-        <button id="mzIn" aria-label="Yakınlaş">+</button>
-        <button id="mzOut" aria-label="Uzaklaş">−</button>
         <button id="mMe" aria-label="Konumuma git"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg></button>
-        <button id="mLayer" aria-label="Uydu görünümü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 2 10 5-10 5L2 7l10-5z"/><path d="m2 12 10 5 10-5M2 17l10 5 10-5"/></svg></button>
-        <button id="mMeas" aria-label="Hat ve alan ölç"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg></button>
-        <button id="mSaved" aria-label="Kayıtlı noktaları göster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
+        <button id="mLayer" aria-label="Harita katmanı ve araçları"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 2 10 5-10 5L2 7l10-5z"/><path d="m2 12 10 5 10-5M2 17l10 5 10-5"/></svg></button>
+        <span class="zb"><button id="mzIn" aria-label="Yakınlaş">+</button><button id="mzOut" aria-label="Uzaklaş">−</button></span>
+        <span hidden><button id="mMeas" aria-label="Hat ve alan ölç"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg></button><button id="mSaved" aria-label="Kayıtlı noktaları göster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button></span>
       </div>
       <div class="card mapcard" id="mapCard"></div>
     </section>
 
     <!-- NOKTALAR -->
     <section class="view" id="v-noktalar">
-      <div class="seg" id="ptSeg"><button data-k="saved" class="on">Kayıtlı</button><button data-k="hist">Geçmiş</button><button data-k="trk">İzler</button><button data-k="tur">Turlar</button><button data-k="shp">Hat/Alan</button></div>
-      <input type="search" id="ptQ" placeholder="Listede ara…" autocomplete="off" style="margin-bottom:.6rem">
-      <div class="chips" id="ptTypes"></div>
-      <div class="chips" id="ptStatus"></div>
-      <div id="ptProjWrap" class="row" style="margin-bottom:.7rem"><select id="ptProj" class="sm"></select><select id="ptSort" class="sm" style="flex:.75"><option value="new">↓ En yeni</option><option value="near">📍 En yakın</option><option value="az">A → Z</option><option value="old">⏳ En uzun bekleyen</option></select><button class="btn ghost sm" id="selBtn" style="flex:.45">Seç</button></div>
+      <div class="tabs" id="ptSeg"><button data-k="saved" class="on">Kayıtlı</button><button data-k="tur">Turlar</button><button data-k="trk">İzler</button><button data-k="shp">Hat/Alan</button><button data-k="hist">Geçmiş</button></div>
+      <div class="ptbar"><input type="search" id="ptQ" placeholder="Ara" autocomplete="off"><button class="ibtn" id="ptFb" aria-label="Süz ve sırala"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg></button><button class="ibtn" id="ptMore" aria-label="Diğer işlemler"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+      <div class="chips" id="ptOn"></div>
+      <div id="ptFilt" hidden>
+        <div class="chips" id="ptTypes"></div>
+        <div class="chips" id="ptStatus"></div>
+        <div id="ptProjWrap" class="row" style="margin-bottom:.7rem"><select id="ptProj" class="sm"></select><select id="ptSort" class="sm"><option value="new">En yeni</option><option value="near">En yakın</option><option value="az">A → Z</option><option value="old">En uzun bekleyen</option></select></div>
+      </div>
       <div class="card list" id="ptList"></div>
-      <button class="btn" id="repBtn" style="margin-bottom:.5rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Fotoğraflı rapor (PDF)</button>
-      <div class="row" id="ptActs">
-        <button class="btn soft sm" id="expCsv">Excel (CSV)</button>
-        <button class="btn soft sm" id="expKml">Google Earth (KML)</button>
-        <button class="btn soft sm" id="expGpx">GPX</button>
+      <div hidden>
+        <button id="selBtn">Seç</button><button id="repBtn"></button>
+        <div id="ptActs"><button id="expCsv"></button><button id="expKml"></button><button id="expGpx"></button></div>
+        <button id="impBtn"></button><button id="packBtn"></button><button id="clrHist"></button>
       </div>
-      <div class="row" style="margin-top:.5rem">
-        <button class="btn ghost sm" id="impBtn">İçe aktar</button>
-        <button class="btn ghost sm" id="packBtn">Ekip paketi</button>
-        <button class="btn danger sm" id="clrHist" style="display:none">Geçmişi temizle</button>
-      </div>
-      <div class="card list" id="trkList" style="margin-top:.8rem;display:none"></div>
+      <div class="card list" id="trkList" style="display:none"></div>
       <input type="file" id="ovlFile" accept=".kml,.kmz,.gpx,.geojson,.json,application/geo+json,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz,application/gpx+xml" hidden>
       <input type="file" id="impFile" accept=".kml,.gpx,.csv,.json,.geojson,.txt,application/vnd.google-earth.kml+xml,application/gpx+xml,text/csv,application/json,text/plain" hidden>
     </section>
 
-    <!-- ARAÇLAR -->
+    <!-- ARAÇLAR (4.16: her kart kendi sayfasında açılır; data-pg, bkz. js/16-sade.js) -->
     <section class="view" id="v-araclar">
-      <div class="card">
-        <h2>Saha araçları</h2>
-        <div class="tools">
-          <button class="act wide" id="toolOedas"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>OEDAŞ: Planlı kesinti · Aydınlatma kararları</button>
-          <button class="act" id="toolCompass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m12 5 2.5 7h-5z" fill="currentColor"/><path d="m12 19-2.5-7h5z"/></svg>Pusula</button>
-          <button class="act" id="toolLevel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="8" width="20" height="8" rx="4"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M8.5 9v6M15.5 9v6"/></svg>Su terazisi</button>
-          <button class="act" id="toolWa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Konumu WhatsApp'a</button>
-          <button class="act" id="toolDay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Gün sonu raporu</button>
-          <button class="act" id="toolRoute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg>İş rotası</button>
-          <button class="act" id="toolStats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>İstatistik</button>
-          <button class="act" id="toolOffline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Çevrimdışı harita</button>
-          <button class="act" id="toolPack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Ekip paketi</button>
-          <button class="act" id="toolGeoPhoto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Fotoğraftan nokta</button>
-          <button class="act" id="toolParcel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>Ada / Parsel</button>
-          <button class="act" id="toolScan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 8v8M11 8v8M14 8v8M17 8v8"/></svg>Barkod okut</button>
-          <button class="act" id="toolStore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5.5" rx="8" ry="2.8"/><path d="M4 5.5v6c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8v-6M4 11.5v6c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8v-6"/></svg>Depolama</button>
-          <button class="act" id="toolCbs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M7 6h10M8 10h8"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="19" r="1.6"/></svg>CBS direkleri</button>
-        </div>
-      </div>
-      <div class="card">
-        <h2>Toplu koordinat dönüştürme</h2>
+      <div data-pg=""><h2 class="gh">Saha</h2><div class="tgrid"><button class="tl0" id="qBakim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span>Planlı bakım</span></button><button class="tl0" id="qTrack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h6a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h6"/></svg><span>İz kaydı</span></button><button class="tl0" id="qAvg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg><span>Hassas ölçüm</span></button><button class="tl0" id="toolRoute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg><span>İş rotası</span></button><button class="tl0" id="toolDay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>Gün sonu raporu</span></button><button class="tl0" id="toolOedas"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>OEDAŞ duyuruları</span></button></div><h2 class="gh">Ölçme</h2><div class="tgrid"><button class="tl0" id="toolDist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="m6.5 17.5 11-11" stroke-dasharray="2 3"/></svg><span>Mesafe ve yön</span></button><button class="tl0" id="toolBulk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg><span>Koordinat çevir</span></button><button class="tl0" id="toolCompass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m12 5 2.5 7h-5z" fill="currentColor"/><path d="m12 19-2.5-7h5z"/></svg><span>Pusula</span></button><button class="tl0" id="toolLevel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="8" width="20" height="8" rx="4"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M8.5 9v6M15.5 9v6"/></svg><span>Su terazisi</span></button><button class="tl0" id="toolScan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 8v8M11 8v8M14 8v8M17 8v8"/></svg><span>Barkod okut</span></button><button class="tl0" id="toolParcel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg><span>Ada / Parsel</span></button></div><h2 class="gh">Veri</h2><div class="tgrid"><button class="tl0" id="toolStats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>İstatistik</span></button><button class="tl0" id="toolCbs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M7 6h10M8 10h8"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="19" r="1.6"/></svg><span>CBS direkleri</span></button><button class="tl0" id="toolGeoPhoto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span>Fotoğraftan nokta</span></button><button class="tl0" id="toolOffline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Çevrimdışı harita</span></button><button class="tl0" id="toolPack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg><span>Ekip paketi</span></button><button class="tl0" id="toolSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Ayarlar</span></button></div></div>
+      <div data-pg="ayarlar" class="rows"><button data-go="gorunum">Görünüm<i>›</i></button><button data-go="bicim">Koordinat biçimleri<i>›</i></button><button data-go="davranis">Ad ve davranış<i>›</i></button><button data-go="senkron">Ekip senkronu<i>›</i></button><button data-go="yedek">Yedek<i>›</i></button><button data-go="depo">Depolama<i>›</i></button><button data-go="guncel">Güncelleme<i>›</i></button><button data-go="hakkinda">Hakkında<i>›</i></button></div>
+      <button id="toolWa" hidden></button><button id="toolStore" hidden></button>
+      <div class="card" data-pg="cevir">
         <textarea id="bcIn" class="mono" rows="5" placeholder="Excel'den ya da listeden yapıştır, her satıra bir nokta:&#10;P1  543167.20  4402183.87&#10;P2  543210.55  4402250.10&#10;39.752626, 30.503693"></textarea>
         <div class="row" style="margin-top:.5rem"><div><label class="lbl">Kaynak</label><select id="bcSrc" class="sm"></select></div><div id="bcCmW" style="flex:.55"><label class="lbl">DOM</label><select id="bcCm" class="sm"><option>27</option><option selected>30</option><option>33</option><option>36</option><option>39</option><option>42</option><option>45</option></select></div><div id="bcZoneW" style="flex:.55;display:none"><label class="lbl">Dilim</label><select id="bcZone" class="sm"><option>35</option><option selected>36</option><option>37</option><option>38</option></select></div></div>
         <div class="row" style="margin-top:.5rem"><div><label class="lbl">Hedef</label><select id="bcDst" class="sm"></select></div><div id="bcCmTW" style="flex:.55;display:none"><label class="lbl">DOM</label><select id="bcCmT" class="sm"><option value="0">Oto</option><option>27</option><option>30</option><option>33</option><option>36</option><option>39</option><option>42</option><option>45</option></select></div></div>
         <button class="btn" id="bcGo" style="margin-top:.7rem">Dönüştür</button>
         <div id="bcOut"></div>
       </div>
-      <div class="card">
-        <h2>Mesafe ve yön</h2>
+      <div class="card" data-pg="mesafe">
         <label class="lbl">Başlangıç (A)</label>
         <select id="dA"></select>
         <input id="dAin" placeholder="Koordinat gir" style="margin-top:.4rem;display:none">
@@ -441,25 +510,21 @@ select.sm{padding:.5rem .7rem;font-size:.9rem}
         <button class="btn" id="dBtn" style="margin-top:.8rem">Hesapla</button>
         <div id="dOut"></div>
       </div>
-      <div class="card">
-        <h2>Görünüm</h2>
+      <div class="card" data-pg="gorunum">
         <label class="lbl">Tema</label>
         <div class="seg" id="setTheme"><button data-v="auto">Otomatik</button><button data-v="light">Açık</button><button data-v="dark">Koyu</button></div>
         <label class="lbl">Yazı boyutu</label>
         <div class="seg" id="setFs"><button data-v="1">Normal</button><button data-v="1.15">Büyük</button><button data-v="1.3">Çok büyük</button></div>
       </div>
-      <div class="card">
-        <h2>Gösterilecek koordinat biçimleri</h2>
+      <div class="card" data-pg="bicim">
         <div id="setFmts"></div>
       </div>
-      <div class="card">
-        <h2>Davranış</h2>
+      <div class="card" data-pg="davranis">
         <label class="lbl" for="setUser">Rapor ve fotoğraflarda görünecek adın</label>
         <input id="setUser" placeholder="Ad Soyad / Ekip" autocomplete="off" style="margin-bottom:.4rem">
         <div id="setBeh"></div>
       </div>
-      <div class="card">
-        <h2>Yedek</h2>
+      <div class="card" data-pg="yedek">
         <div class="row">
           <button class="btn soft sm" id="bkOut">Yedek al</button>
           <button class="btn soft sm" id="bkIn">Yedekten yükle</button>
@@ -467,19 +532,17 @@ select.sm{padding:.5rem .7rem;font-size:.9rem}
         <div class="hint" id="bkInfo">Telefon değiştirirken kayıtlı noktaları ve ayarları taşımak için.</div>
         <div class="sw" id="bkAuto"><div class="tx"><div>Haftalık otomatik yedek</div><div class="t2">Noktalar, fotoğraflar ve izler her hafta İndirilenler/OEDAS Pusula klasörüne kaydedilir</div></div><div class="tog"></div></div>
       </div>
-      <div class="card">
-        <h2>Güncelleme</h2>
+      <div class="card" data-pg="guncel">
         <button class="btn soft sm" id="updBtn">Yeni sürüm var mı? Denetle</button>
         <div class="hint" id="updInfo"></div>
       </div>
-      <div class="card about" id="aboutCard"></div>
-      <div class="foot">Adres: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları (Nominatim) · Rakım: Open-Meteo · Uydu: © Esri<br>ED50 değerleri ortalama datum parametreleriyle yaklaşıktır (±5–10 m).</div>
+      <div class="card about" id="aboutCard" data-pg="hakkinda"></div>
+      <div class="foot" data-pg="hakkinda">Adres: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları (Nominatim) · Rakım: Open-Meteo · Uydu: © Esri<br>ED50 değerleri ortalama datum parametreleriyle yaklaşıktır (±5–10 m).</div>
     </section>
   </main>
   <div id="selBar"></div>
   <nav id="nav">
-    <button data-v="konum" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.4 7-12a7 7 0 1 0-14 0c0 5.6 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>Konumum</button>
-    <button data-v="ara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Ara</button>
+    <button data-v="konum" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.4 7-12a7 7 0 1 0-14 0c0 5.6 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>Konum</button>
     <button data-v="harita"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 4-6 2v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Harita</button>
     <button data-v="noktalar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Noktalar</button>
     <button data-v="araclar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Araçlar</button>
@@ -499,25 +562,26 @@ select.sm{padding:.5rem .7rem;font-size:.9rem}
 <div class="dlg" id="dlg"></div>
 <div class="toast" id="toast"></div>
 
-<script src="qr.js?v=4.15"></script>
-<script src="geo.js?v=4.15"></script>
-<script src="ios-shim.js?v=4.15"></script>
-<script src="js/00-giris.js?v=4.15"></script>
-<script src="js/01-cekirdek.js?v=4.15"></script>
-<script src="js/02-konum.js?v=4.15"></script>
-<script src="js/03-harita.js?v=4.15"></script>
-<script src="js/04-noktalar.js?v=4.15"></script>
-<script src="js/05-araclar.js?v=4.15"></script>
-<script src="js/06-tur.js?v=4.15"></script>
-<script src="js/07-v40.js?v=4.15"></script>
-<script src="js/08-v41.js?v=4.15"></script>
-<script src="js/09-v42.js?v=4.15"></script>
-<script src="js/10-v45.js?v=4.15"></script>
-<script src="js/11-v46.js?v=4.15"></script>
-<script src="js/12-v47.js?v=4.15"></script>
-<script src="js/13-v48.js?v=4.15"></script>
-<script src="js/14-v411.js?v=4.15"></script>
-<script src="js/15-senkron.js?v=4.15"></script>
-<script src="js/99-baslangic.js?v=4.15"></script>
+<script src="qr.js?v=4.16"></script>
+<script src="geo.js?v=4.16"></script>
+<script src="ios-shim.js?v=4.16"></script>
+<script src="js/00-giris.js?v=4.16"></script>
+<script src="js/01-cekirdek.js?v=4.16"></script>
+<script src="js/02-konum.js?v=4.16"></script>
+<script src="js/03-harita.js?v=4.16"></script>
+<script src="js/04-noktalar.js?v=4.16"></script>
+<script src="js/05-araclar.js?v=4.16"></script>
+<script src="js/06-tur.js?v=4.16"></script>
+<script src="js/07-v40.js?v=4.16"></script>
+<script src="js/08-v41.js?v=4.16"></script>
+<script src="js/09-v42.js?v=4.16"></script>
+<script src="js/10-v45.js?v=4.16"></script>
+<script src="js/11-v46.js?v=4.16"></script>
+<script src="js/12-v47.js?v=4.16"></script>
+<script src="js/13-v48.js?v=4.16"></script>
+<script src="js/14-v411.js?v=4.16"></script>
+<script src="js/15-senkron.js?v=4.16"></script>
+<script src="js/16-sade.js?v=4.16"></script>
+<script src="js/99-baslangic.js?v=4.16"></script>
 </body>
 </html>

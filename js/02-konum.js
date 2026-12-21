@@ -21,35 +21,46 @@ function accClass(a) { return a <= 10 ? 'ok' : a <= 30 ? 'warn' : 'bad'; }
 
 function renderPoint(el, P, opt = {}) {
   // P: {lat, lon, addr?, acc?, alt?, altAcc?, speed?, heading?, live?}
-  el.classList.add('card');
+  el.classList.add('card', 'pt');
   const fm = GEO.formats(P.lat, P.lon).filter(f => S.fmts.includes(f.id));
   const sv = findSaved(P.lat, P.lon);
-  const chips = [];
-  if (P.acc != null) chips.push(`<span class="chip ${accClass(P.acc)}">± ${Math.round(P.acc)} m doğruluk</span>`);
-  if (P.alt != null) chips.push(`<span class="chip">GPS rakım ${Math.round(P.alt)} m</span>`);
-  chips.push(`<span class="chip" data-elev>Rakım …</span>`);
-  if (P.speed != null && P.speed > 0.5) chips.push(`<span class="chip">${(P.speed * 3.6).toFixed(1)} km/sa</span>`);
-  if (P.heading != null && !isNaN(P.heading) && P.speed > 0.5) chips.push(`<span class="chip">Yön ${Math.round(P.heading)}° ${GEO.dirName(P.heading)}</span>`);
-  if (me && !opt.isMe) { const d = GEO.distance([me.lat, me.lon], [P.lat, P.lon]); chips.push(`<span class="chip">Bana ${GEO.fmtDist(d)} · ${GEO.dirName(GEO.bearing([me.lat, me.lon], [P.lat, P.lon]))}</span>`); }
-  if (P.ts) chips.push(`<span class="chip">${new Date(P.ts).toLocaleTimeString('tr-TR')}</span>`);
+  const chips = [], ext = [];
+  if (P.acc != null) chips.push(`<span class="${accClass(P.acc)}">± ${Math.round(P.acc)} m</span>`);
+  if (me && !opt.isMe) { const d = GEO.distance([me.lat, me.lon], [P.lat, P.lon]); chips.push(`<span>Bana ${GEO.fmtDist(d)} ${GEO.dirName(GEO.bearing([me.lat, me.lon], [P.lat, P.lon]))}</span>`); }
+  chips.push(`<span data-elev>Rakım …</span>`);
+  if (P.speed != null && P.speed > 0.5) chips.push(`<span>${(P.speed * 3.6).toFixed(1)} km/sa</span>`);
+  if (P.heading != null && !isNaN(P.heading) && P.speed > 0.5) ext.push(`Yön ${Math.round(P.heading)}° ${GEO.dirName(P.heading)}`);
+  if (P.alt != null) ext.push(`GPS rakım ${Math.round(P.alt)} m`);
+  if (P.ts) ext.push(`Ölçüm ${new Date(P.ts).toLocaleTimeString('tr-TR')}`);
+  const fmt = f => `<div class="fmt" data-copy="${esc(f.v)}"><div style="min-width:0"><div class="n">${esc(f.name)}</div><div class="v">${esc(f.v)}</div></div><span class="c">${ICON.copy}</span></div>`;
+  /* 4.16: kartta adres, tek koordinat, WhatsApp ve üç işlem; gerisi "Diğer" altında. Açık/kapalı hali el._more'da (canlı takip kartı yeniden çizer) */
   el.innerHTML = `
-    ${sv ? `<div style="font-size:.8rem;color:var(--acc);font-weight:700;margin-bottom:.2rem">★ ${esc(sv.name)}</div>` : ''}
+    ${sv && !opt.inSaved ? `<div class="pname">${esc(sv.name)}</div>` : ''}
     <div class="addr ${P.addr ? '' : 'loading'}" data-addr>${P.addr ? esc(P.addr) : (P.addrErr ? esc(P.addrErr) : '<span class="spin"></span> Adres bulunuyor…')}</div>
-    ${sv && sv.note ? `<div class="hint" style="margin-top:.3rem">📝 ${esc(sv.note)}</div>` : ''}
+    ${sv && sv.note && !opt.inSaved ? `<div class="hint" style="margin-top:.3rem">${esc(sv.note)}</div>` : ''}
     <div class="meta">${chips.join('')}</div>
+    <div class="f0">${fm.slice(0, 1).map(fmt).join('')}</div>
     <button class="btn wa" data-a="wa">${ICON.wa} WhatsApp'ta gönder</button>
-    <div class="fmts">${fm.map(f => `<div class="fmt" data-copy="${esc(f.v)}"><div style="min-width:0"><div class="n">${esc(f.name)}</div><div class="v">${esc(f.v)}</div></div><span class="c">${ICON.copy}</span></div>`).join('')}</div>
     <div class="grid">
-      <button class="act" data-a="share">${ICON.share}Paylaş</button>
-      <button class="act" data-a="copy">${ICON.copy}Kopyala</button>
       <button class="act" data-a="save">${sv ? ICON.saved : ICON.save}${sv ? 'Kayıtlı' : 'Kaydet'}</button>
       <button class="act" data-a="nav">${ICON.nav}Yol tarifi</button>
       <button class="act" data-a="map">${ICON.map}Haritada</button>
-      <button class="act" data-a="qr">${ICON.qr}QR kod</button>
-      <button class="act" data-a="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m12 5 2.5 7h-5z" fill="currentColor"/><path d="m12 19-2.5-7h5z"/></svg>Pusulayla bul</button>
-      <button class="act" data-a="dist">${ICON.ruler}Mesafe</button>
+      <button class="act" data-more aria-expanded="${!!el._more}"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>Diğer</button>
     </div>
-    ${gViewBtns('data-a')}`;
+    <div class="pmore" ${el._more ? '' : 'hidden'}>
+      <div class="grid">
+        <button class="act" data-a="share">${ICON.share}Paylaş</button>
+        <button class="act" data-a="copy">${ICON.copy}Kopyala</button>
+        <button class="act" data-a="qr">${ICON.qr}QR kod</button>
+        <button class="act" data-a="dist">${ICON.ruler}Mesafe</button>
+        <button class="act" data-a="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m12 5 2.5 7h-5z" fill="currentColor"/><path d="m12 19-2.5-7h5z"/></svg>Pusulayla bul</button>
+        <button class="act" data-a="gsat">${ICON.sat}Google uydu</button>
+        <button class="act" data-a="gpano">${ICON.pano}Sokak görünümü</button>
+      </div>
+      <div class="fmts">${fm.slice(1).map(fmt).join('')}</div>
+      ${ext.length ? `<div class="hint">${ext.join(' · ')}</div>` : ''}
+    </div>`;
+  el.querySelector('[data-more]').onclick = e => { el._more = !el._more; el.querySelector('.pmore').hidden = !el._more; e.currentTarget.setAttribute('aria-expanded', String(el._more)); };
   el.querySelectorAll('[data-copy]').forEach(r => r.onclick = () => copy(r.dataset.copy));
   el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => pointAction(b.dataset.a, P, el, opt));
   // Adres
@@ -88,7 +99,7 @@ async function pointAction(a, P, el, opt) {
   else if (a === 'nav') navSheet(P);
   else if (a === 'map') { closeSheet(); go('harita'); MAP.select({ lat: P.lat, lon: P.lon, addr: P.addr }, true); }
   else if (a === 'qr') qrSheet(P);
-  else if (a === 'dist') { closeSheet(); go('araclar'); setDist(me ? 'me' : 'man', 'pt:' + P.lat + ',' + P.lon); }
+  else if (a === 'dist') { closeSheet(); go('araclar'); pgShow('mesafe'); setDist(me ? 'me' : 'man', 'pt:' + P.lat + ',' + P.lon); }
   else if (a === 'ext') openExt(gmLink(P.lat, P.lon));
   else if (a === 'gsat') openGSat(P.lat, P.lon);
   else if (a === 'gpano') openGPano(P.lat, P.lon);
@@ -158,7 +169,7 @@ function geoErr(e) {
 function onPos(p, live) {
   const c = p.coords;
   me = { lat: c.latitude, lon: c.longitude, acc: c.accuracy, alt: c.altitude, altAcc: c.altitudeAccuracy, speed: c.speed, heading: c.heading, ts: p.timestamp || Date.now() };
-  $('#locMsg').textContent = live ? 'Canlı takip açık' : '';
+  $('#locMsg').textContent = ''; $('#v-konum').classList.add('has');
   const moved = !lastGeoAt || GEO.distance([lastGeoAt.lat, lastGeoAt.lon], [me.lat, me.lon]) > 25;
   const keepAddr = !moved && meP && meP.addr;
   meP = { lat: me.lat, lon: me.lon, acc: me.acc, alt: me.alt, speed: me.speed, heading: me.heading, ts: me.ts, addr: keepAddr ? meP.addr : null, src: 'konum' };
@@ -171,7 +182,7 @@ function onPos(p, live) {
 let locAsked = false;
 const locIsOn = () => { try { return !(AND && AND.locEnabled) || AND.locEnabled(); } catch { return true; } };
 function locOffMsg() {
-  $('#locMsg').innerHTML = `<span class="err">📍 Telefonun konumu kapalı.</span> <button class="btn sm" id="locOnBtn" style="width:auto;display:inline-flex;margin:.4rem 0 0;padding:.45rem .9rem">Konumu aç</button>`;
+  $('#locMsg').innerHTML = `<span class="err">Telefonun konumu kapalı.</span> <button class="btn sm" id="locOnBtn" style="width:auto;display:inline-flex;margin:.4rem 0 0;padding:.45rem .9rem">Konumu aç</button>`;
   const b = $('#locOnBtn'); if (b) b.onclick = async () => { if (await ensureLoc(true)) { if (liveWanted || S.autoLive !== false) { liveWanted = true; setLive(true); } else locate(); } };
 }
 async function ensureLoc(ask = true) {
@@ -201,9 +212,9 @@ function setLive(on) {
   }
   if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
   if (on) {
-    $('#locMsg').innerHTML = '<span class="spin"></span> Canlı takip başlatılıyor…';
-    watchId = navigator.geolocation.watchPosition(p => onPos(p, true), e => { if (e.code === 1) { geoErr(e); liveWanted = false; setLive(false); } else $('#locMsg').innerHTML = '<span class="spin"></span> GPS sinyali bekleniyor… (canlı takip açık)'; }, { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 });
-  } else if ($('#locMsg').textContent === 'Canlı takip açık') $('#locMsg').textContent = '';
+    $('#locMsg').innerHTML = '<span class="spin"></span> Konum alınıyor…';
+    watchId = navigator.geolocation.watchPosition(p => onPos(p, true), e => { if (e.code === 1) { geoErr(e); liveWanted = false; setLive(false); } else $('#locMsg').innerHTML = '<span class="spin"></span> GPS sinyali bekleniyor…'; }, { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 });
+  } else if ($('#locMsg .spin')) $('#locMsg').textContent = '';
   $('#liveTog').classList.toggle('on', on); $('#liveBadge').classList.toggle('on', on);
 }
 $('#locBtn').onclick = locate;

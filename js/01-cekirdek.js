@@ -1,6 +1,6 @@
 /* OEDAŞ Pusula — 01-cekirdek (tools/bol.py ile index.html'den ayrıldı) */
 /* ---------- Amblem ve Hakkında ---------- */
-const APP = { name: 'OEDAŞ', ver: '4.15', dev: 'Ahmet Berkant ÖNCE', year: 2026 };
+const APP = { name: 'OEDAŞ', ver: '4.16', dev: 'Ahmet Berkant ÖNCE', year: 2026 };
 const EMBLEM = `<rect width="120" height="120" rx="28" fill="#1e3a5f"/><circle cx="60" cy="60" r="40" fill="none" stroke="#e2e8f0" stroke-width="3"/><path d="M60 22v6M60 92v6M22 60h6M92 60h6" stroke="#e2e8f0" stroke-width="3"/><polygon points="60,30 71,60 49,60" fill="#f59e0b"/><polygon points="60,90 71,60 49,60" fill="#e2e8f0"/><circle cx="60" cy="60" r="4.5" fill="#1e3a5f"/>`;
 function aboutHTML() {
   return `<svg class="emb" viewBox="0 0 120 120">${EMBLEM}</svg>
@@ -28,7 +28,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('kd_' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem('kd_' + k, JSON.stringify(v)); } catch { } }
 };
-const DEF_SET = { theme: 'auto', fs: '1', fmts: ['dec', 'dms', 'utm', 'mgrs', 'plus', 'itrf'], clip: true, shareAddr: true, shareLink: true, shareCode: false, layer: 'osm', showSaved: true, mapEngine: 'osm', gkey: '', lvCal: { b: 0, g: 0 }, userName: '', cartoKey: '', nearAlert: true, nearDist: 25, avgSec: 30, tourDelay: 1, tourTypes: null, sort: 'new', autoBackup: true, lastBackup: 0, askedName: false, lastType: 'direk', lastProj: '', stampMap: true, tileAuto: true, autoLocate: true, autoLive: true, remind: true, lastRemind: '', mapFilter: 'all', mapStatusColor: false, lastUpd: 0, skipVer: '', activeJob: '', lastCrew: '', lastKind: '', cbsShow: true, lastSafeBy: '', s2Id: '', s2Days: 30, s2Cc: 30, hgmKey: '' };
+const DEF_SET = { theme: 'auto', fs: '1', fmts: ['dec', 'dms', 'utm', 'mgrs', 'plus', 'itrf'], clip: true, shareAddr: true, shareLink: true, shareCode: false, layer: 'osm', showSaved: true, mapEngine: 'osm', gkey: '', lvCal: { b: 0, g: 0 }, userName: '', cartoKey: '', nearAlert: true, nearDist: 25, avgSec: 30, tourDelay: 1, tourTypes: null, sort: 'new', autoBackup: true, lastBackup: 0, askedName: false, lastType: 'direk', lastProj: '', stampMap: true, tileAuto: true, autoLocate: true, autoLive: true, zoomBtns: false, remind: true, lastRemind: '', mapFilter: 'all', mapStatusColor: false, lastUpd: 0, skipVer: '', activeJob: '', lastCrew: '', lastKind: '', cbsShow: true, lastSafeBy: '', s2Id: '', s2Days: 30, s2Cc: 30, hgmKey: '' };
 let S = Object.assign({}, DEF_SET, store.get('set', {}));
 let saved = store.get('saved', []);
 let hist = store.get('hist', []);
@@ -46,7 +46,9 @@ function applyTheme() {
   }
   document.documentElement.dataset.theme = t;
   document.documentElement.style.setProperty('--fs', S.fs);
-  try { AND && AND.setBar && AND.setBar(t === 'dark' ? '#16191b' : '#1e3a5f', t === 'dark'); } catch { }
+  try { AND && AND.setBar && AND.setBar(!splashDone ? '#1e3a5f' : t === 'dark' ? '#101214' : '#ffffff', t === 'dark'); } catch { }
+  const tc = $('meta[name=theme-color]'); if (tc) tc.content = t === 'dark' ? '#101214' : '#ffffff';
+  $('#app').classList.toggle('zbon', !!S.zoomBtns);
   if (window.MAP) MAP.render();
 }
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch { }
@@ -146,13 +148,13 @@ let me = null; // {lat,lon,acc,alt,altAcc,speed,heading,ts}
 let watchId = null;
 
 /* ---------- Görünümler ---------- */
-const TITLES = { konum: 'OEDAŞ', ara: 'Koordinat & Adres Ara', harita: 'Harita', noktalar: 'Noktalarım', araclar: 'Araçlar & Ayarlar' };
+const TITLES = { konum: 'OEDAŞ', ara: 'Ara', harita: 'Harita', noktalar: 'Noktalar', araclar: 'Araçlar' };
 let curView = 'konum';
 function go(v) {
-  curView = v;
+  curView = v; $('#app').classList.toggle('mapv', v === 'harita');
   $$('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v));
   $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-  $('#title').textContent = TITLES[v];
+  $('#title').textContent = TITLES[v]; pgShow(''); 
   $('#main').classList.toggle('full', v === 'harita');
   $('#clipBanner').style.display = v === 'harita' ? 'none' : '';
   if (v === 'harita') { MAP.init(); MAP.resize(); }
@@ -193,7 +195,10 @@ function formDlg(title, fields, okTxt = 'Kaydet') {
     : f.area ? `<textarea rows="3" data-k="${f.k}" placeholder="${esc(f.ph || '')}">${esc(f.v || '')}</textarea>`
     : `<input data-k="${f.k}" ${f.type ? `type="${f.type}"` : ''} value="${esc(f.v || '')}" placeholder="${esc(f.ph || '')}" ${f.list ? `list="dl_${f.k}"` : ''}>${f.list ? `<datalist id="dl_${f.k}">${f.list.map(x => `<option value="${esc(x)}">`).join('')}</datalist>` : ''}`;
   const fld = f => { const ex = (f.mic && canMic() ? `<button type="button" class="ib" data-mic="${f.k}" aria-label="Sesle yaz">🎤</button>` : '') + (f.scan && canScan() ? `<button type="button" class="ib" data-scan="${f.k}" aria-label="Barkod okut">${ICON.qr}</button>` : ''); return ex ? `<div class="inb">${fld0(f)}${ex}</div>` : fld0(f); };
-  return dialog(`<h3>${esc(title)}</h3><div style="max-height:62vh;overflow-y:auto">${fields.map(f => f.info ? `<div class="hint" style="margin:0 0 .2rem">${f.info}</div>` : `<label class="lbl">${esc(f.label)}</label>${fld(f)}`).join('<div style="height:.5rem"></div>')}</div>
+  /* 4.16: more:true olan alanlar "Diğer alanlar" altında; içi doluysa açık gelir (gizli değer kaydedilmesin) */
+  const row = f => f.info ? `<div class="hint" style="margin:0 0 .2rem">${f.info}</div>` : `<label class="lbl">${esc(f.label)}</label>${fld(f)}`, gap = '<div style="height:.5rem"></div>';
+  const mo = fields.filter(f => f.more), moOpen = mo.some(f => f.v && f.v !== '0');
+  return dialog(`<h3>${esc(title)}</h3><div style="max-height:62vh;overflow-y:auto">${fields.filter(f => !f.more).map(row).join(gap)}${mo.length ? `<details class="fmore" ${moOpen ? 'open' : ''}><summary>Diğer alanlar</summary>${mo.map(row).join(gap)}</details>` : ''}</div>
     <div class="row" style="margin-top:1rem"><button class="btn ghost" data-r="0">Vazgeç</button><button class="btn" data-r="1">${esc(okTxt)}</button></div>`,
     d => {
       const inp = fields.some(f => f.noFocus) ? null : d.querySelector('input'); setTimeout(() => { inp && inp.focus(); inp && inp.select && inp.select(); }, 80);
@@ -223,6 +228,7 @@ window.onBack = function () {
   if (selMode) { selToggle(false); return true; }
   if (curView === 'harita' && MAP.measOn()) { MAP.measOff(); return true; }
   if (curView === 'harita' && $('#mapCard').classList.contains('on')) { MAP.select(null); return true; }
+  if (pgBack()) return true;
   if (curView !== 'konum') { go('konum'); return true; }
   return false;
 };

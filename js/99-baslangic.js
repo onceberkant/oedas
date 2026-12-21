@@ -1,6 +1,5 @@
 /* OEDAŞ Pusula — 99-baslangic (tools/bol.py ile index.html'den ayrıldı) */
 /* ---------- Başlangıç ---------- */
-$('#hLogo').innerHTML = EMBLEM;
 $('#bcSrc').innerHTML = Object.entries(BC_SRC).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
 $('#bcDst').innerHTML = Object.entries(BC_DST).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
 $('#bcSrc').onchange = $('#bcDst').onchange = bcRender; $('#bcGo').onclick = bcRun; bcRender();
@@ -17,7 +16,7 @@ $('#toolWa').onclick = () => quickShare(true);
 $('#packBtn').onclick = () => packSheet();
 $('#selBtn').onclick = () => selToggle(!selMode);
 $('#toolParcel').onclick = () => parcelSheet();
-$('#toolOedas').onclick = $('#oedasBtn').onclick = () => oedasSheet();
+$('#toolOedas').onclick = () => oedasSheet();
 $('#toolStore').onclick = () => storageSheet();
 $('#qBakim').onclick = () => bakimSheet();
 $('#toolCbs').onclick = () => cbsSheet();
@@ -28,7 +27,7 @@ if (S.mapEngine !== 'osm' || S.layer === 'carto') { S.mapEngine = 'osm'; if (S.l
 setTimeout(() => updCheck(false), 9000);
 renderToday();
 $('#aboutCard').innerHTML = aboutHTML();
-$('#aboutBtn').onclick = aboutSheet;
+sadeInit();
 applyTheme();
 if (AND) setTimeout(checkClip, 600); else checkClip();
 window.addEventListener('resize', () => { if (curView === 'harita') MAP.resize(); });

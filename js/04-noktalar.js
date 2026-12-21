@@ -144,6 +144,7 @@ function renderPts() {
   $('#trkList').style.display = isT ? '' : 'none';
   $('#ptStatus').style.display = isS && saved.some(x => x.status) ? '' : 'none';
   $('#selBtn').textContent = selMode ? 'Bitti' : 'Seç'; $('#selBtn').style.display = isS && saved.length ? '' : 'none'; selBar();
+  ptBar(isS);
   if (isT) { if (ptMode === 'tur') renderTours(); else if (ptMode === 'shp') renderShapes(); else renderTracks(); return; }
   if (isS) {
     const counts = {}; saved.forEach(s => { const t = s.type || 'diger'; counts[t] = (counts[t] || 0) + 1; });
@@ -151,10 +152,10 @@ function renderPts() {
       Object.entries(TYPES).filter(([k]) => counts[k]).map(([k, t]) => `<button data-t="${k}" class="${ptType === k ? 'on' : ''}"><span class="dot" style="background:${t.c}"></span>${esc(t.n)} (${counts[k]})</button>`).join('');
     $$('#ptTypes button').forEach(b => b.onclick = () => { ptType = b.dataset.t; renderPts(); });
     const wk = Date.now() - 7 * 864e5, sc = { open: saved.filter(isOpen).length, onarildi: saved.filter(x => x.status === 'onarildi').length, week: saved.filter(x => x.status === 'onarildi' && x.statusTs >= wk).length };
-    $('#ptStatus').innerHTML = [['', 'Tüm durumlar'], ['open', `🔴 Açık arızalar (${sc.open})`], ['bildirildi', 'Bildirildi'], ['ekip', '🟠 Ekipte'], ['onarildi', `🟢 Onarıldı (${sc.onarildi})`], ['week', `Bu hafta onarılan (${sc.week})`]].map(([k, t]) => `<button data-s="${k}" class="${ptStat === k ? 'on' : ''}">${t}</button>`).join('');
+    $('#ptStatus').innerHTML = [['', 'Tüm durumlar'], ['open', `Açık arızalar (${sc.open})`], ['bildirildi', 'Bildirildi'], ['ekip', 'Ekipte'], ['onarildi', `Onarıldı (${sc.onarildi})`], ['week', `Bu hafta onarılan (${sc.week})`]].map(([k, t]) => `<button data-s="${k}" class="${ptStat === k ? 'on' : ''}">${t}</button>`).join('');
     $$('#ptStatus button').forEach(b => b.onclick = () => { ptStat = b.dataset.s; renderPts(); });
     const pr = projects(); if (ptProj && !pr.includes(ptProj)) ptProj = '';
-    $('#ptProj').innerHTML = `<option value="">📁 Tüm projeler</option>` + pr.map(p => `<option value="${esc(p)}" ${p === ptProj ? 'selected' : ''}>📁 ${esc(p)}</option>`).join('');
+    $('#ptProj').innerHTML = `<option value="">Tüm projeler</option>` + pr.map(p => `<option value="${esc(p)}" ${p === ptProj ? 'selected' : ''}>${esc(p)}</option>`).join('');
   }
   const q = $('#ptQ').value.trim().toLocaleLowerCase('tr');
   const src = isS ? saved : hist;
@@ -168,15 +169,16 @@ function renderPts() {
   }
   const L = $('#ptList');
   if (!items.length) {
-    L.innerHTML = `<div class="empty">${isS ? ICON.save : ICON.clock}<div style="margin-top:.5rem">${(q || ptType || ptProj) ? 'Eşleşen nokta yok' : isS ? 'Henüz kayıtlı nokta yok.<br>Konumum sekmesinde <b>Saha kaydı</b>\'na ya da bir kartta <b>Kaydet</b>\'e dokun.' : 'Geçmiş boş.'}</div></div>`;
+    L.innerHTML = `<div class="empty">${isS ? ICON.save : ICON.clock}<div style="margin-top:.5rem">${(q || ptType || ptProj || ptStat) ? 'Eşleşen nokta yok' : isS ? 'Henüz kayıtlı nokta yok.<br>Konum sekmesinde <b>Saha kaydı</b>\'na ya da bir kartta <b>Kaydet</b>\'e dokun.' : 'Geçmiş boş.'}</div></div>`;
     return;
   }
   L.innerHTML = items.map(s => {
     const d = me ? GEO.fmtDist(GEO.distance([me.lat, me.lon], [s.lat, s.lon])) : '';
     const t1 = isS ? s.name : (shortAddr(s.addr).split(',')[0] || `${s.lat.toFixed(5)}, ${s.lon.toFixed(5)}`);
-    const t2 = isS ? [s.status ? STATUS[s.status].e + ' ' + STATUS[s.status].n : '', s.project ? '📁 ' + s.project : '', (s.photos && s.photos.length) ? '📷 ' + s.photos.length : '', shortAddr(s.addr) || `${s.lat.toFixed(5)}, ${s.lon.toFixed(5)}`].filter(Boolean).join(' · ') : shortAddr(s.addr).split(',').slice(1).join(',');
-    const ic = isS && selMode ? `<div class="ic chk ${SEL.has(s.id) ? 'on' : ''}">${SEL.has(s.id) ? '✓' : ''}</div>` : isS ? `<div class="ic" style="background:${tInfo(s).c};color:#fff">${ICON.pin}</div>` : `<div class="ic">${ICON.clock}</div>`;
-    return `<div class="it" data-i="${src.indexOf(s)}">${ic}<div class="tx"><div class="t1">${esc(t1)}</div><div class="t2">${esc(t2)}</div></div><div class="rt">${d}<br>${new Date(s.ts).toLocaleDateString('tr-TR', { day: '2-digit', month: 'short' })}</div></div>`;
+    const t2 = isS ? [s.project || '', shortAddr(s.addr) || `${s.lat.toFixed(5)}, ${s.lon.toFixed(5)}`].filter(Boolean).join(' · ') : shortAddr(s.addr).split(',').slice(1).join(',');
+    const ic = isS && selMode ? `<div class="ic chk ${SEL.has(s.id) ? 'on' : ''}">${SEL.has(s.id) ? '✓' : ''}</div>` : isS ? `<i class="pdot" style="background:${tInfo(s).c}"></i>` : '';
+    const st = isS && s.status ? `<b class="st" data-st="${s.status}">${STATUS[s.status].n}</b> · ` : '';
+    return `<div class="it" data-i="${src.indexOf(s)}">${ic}<div class="tx"><div class="t1">${esc(t1)}</div><div class="t2">${st}${esc(t2)}</div></div><div class="rt">${d || new Date(s.ts).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}</div></div>`;
   }).join('');
   L.querySelectorAll('[data-i]').forEach(it => it.onclick = () => {
     const s = src[+it.dataset.i];
@@ -185,19 +187,19 @@ function renderPts() {
   });
 }
 function savedSheet(s) {
-  openSheet(s.name, `<div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.6rem">${tBadge(s)}${s.project ? `<span class="chip">📁 ${esc(s.project)}</span>` : ''}</div>
-    ${(s.note || s.serial || s.parcel) ? `<div class="card info"><h2>Bilgiler</h2>${s.note ? `<div class="note">${esc(s.note)}</div>` : ''}${s.serial ? `<div class="kv"><span>Seri / etiket no</span><span>${esc(s.serial)}</span></div>` : ''}${s.parcel ? `<div class="kv"><span>Ada / Parsel</span><span>${esc(s.parcel)}</span></div>` : ''}</div>` : `<button class="btn ghost sm" id="svNote" style="margin-bottom:.8rem;width:100%">📝 Not ekle</button>`}
+  openSheet(s.name, `<div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.6rem">${tBadge(s)}${s.project ? `<span class="chip">${esc(s.project)}</span>` : ''}</div>
+    ${(s.note || s.serial || s.parcel) ? `<div class="card info">${s.note ? `<div class="note">${esc(s.note)}</div>` : ''}${s.serial ? `<div class="kv"><span>Seri / etiket no</span><span>${esc(s.serial)}</span></div>` : ''}${s.parcel ? `<div class="kv"><span>Ada / Parsel</span><span>${esc(s.parcel)}</span></div>` : ''}</div>` : `<button class="btn ghost sm" id="svNote" style="margin-bottom:.8rem;width:100%">Not ekle</button>`}
+    <div id="detCard"></div>
     ${statusHTML(s)}
     ${opsHTML(s)}
     ${maintHTML(s)}
     ${baHTML(s)}
     <div class="card"><h2>Fotoğraflar</h2><div class="photos" id="svPh"></div></div>
-    <div id="detCard"></div>
     <div class="row"><button class="btn ghost sm" id="svEdit">${ICON.edit} Düzenle</button><button class="btn danger sm" id="svDel">${ICON.trash} Sil</button></div>
     <div class="hint" style="text-align:center">Kaydedilme: ${fmtDate(s.ts)}</div>`, b => {
     bindStatus(b, s, () => { savedSheet(s); renderPts(); renderToday(); });
     const P = { lat: s.lat, lon: s.lon, addr: s.addr || null, alt: s.alt, acc: s.acc ?? null };
-    renderPoint(b.querySelector('#detCard'), P, { onAddr: p => { if (!s.addr) { s.addr = p.addr; saveSaved(); } } });
+    renderPoint(b.querySelector('#detCard'), P, { inSaved: true, onAddr: p => { if (!s.addr) { s.addr = p.addr; saveSaved(); } } });
     const ph = b.querySelector('#svPh'), ids = s.photos || [];
     bindMaint(b, s); bindBA(b, s); bindOps(b, s);
     const aft = new Set(s.afterPh || []);
@@ -221,12 +223,12 @@ function pointFields(s, defName) {
   return [
     { k: 'name', label: 'İsim', v: s.name || defName, ph: 'Direk 14, Trafo T-203…', autoName: s.name ? null : (t => `${(TYPES[t] || TYPES.diger).n.split(' ')[0]} ${saved.filter(x => x.type === t).length + 1}`) },
     { k: 'type', label: 'Tip', sel: typeOpts(), v: s.type || S.lastType || 'direk' },
-    { k: 'project', label: 'Proje / iş emri (isteğe bağlı)', v: s.project ?? S.lastProj ?? '', list: projects(), ph: 'Çifteler hattı, İE-2026-118…' },
-    ...(s.id ? [] : [{ k: 'status', label: 'Arıza durumu', sel: [['', 'Durum yok'], ...Object.entries(STATUS).map(([k, x]) => [k, x.e + ' ' + x.n])], v: s.status ?? ((s.type || S.lastType) === 'ariza' ? 'bildirildi' : '') }]),
-    { k: 'serial', label: 'Seri / etiket no (isteğe bağlı)', v: s.serial || '', ph: 'Sayaç no, trafo kodu, direk etiketi…', scan: true },
-    { k: 'parcel', label: 'Ada / Parsel (isteğe bağlı)', v: s.parcel || '', ph: '112/5' },
-    { k: 'period', label: 'Periyodik kontrol', sel: MT_OPTS, v: String(s.period || 0) },
-    { k: 'note', label: 'Not (isteğe bağlı)', area: true, v: s.note || '', ph: 'Durum, arıza açıklaması… 🎤 ile sesle yazabilirsin', mic: true }
+    { k: 'project', more: true, label: 'Proje / iş emri', v: s.project ?? S.lastProj ?? '', list: projects(), ph: 'Çifteler hattı, İE-2026-118…' },
+    ...(s.id ? [] : [{ k: 'status', label: 'Arıza durumu', sel: [['', 'Durum yok'], ...Object.entries(STATUS).map(([k, x]) => [k, x.n])], v: s.status ?? ((s.type || S.lastType) === 'ariza' ? 'bildirildi' : '') }]),
+    { k: 'serial', more: true, label: 'Seri / etiket no', v: s.serial || '', ph: 'Sayaç no, trafo kodu, direk etiketi…', scan: true },
+    { k: 'parcel', more: true, label: 'Ada / Parsel', v: s.parcel || '', ph: '112/5' },
+    { k: 'period', more: true, label: 'Periyodik kontrol', sel: MT_OPTS, v: String(s.period || 0) },
+    { k: 'note', label: 'Not', area: true, v: s.note || '', ph: 'Durum, arıza açıklaması… 🎤 ile sesle yazabilirsin', mic: true }
   ];
 }
 async function editSaved(s, after) {

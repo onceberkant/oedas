@@ -166,6 +166,7 @@ const MAP = (() => {
     $('#mLayer').classList.toggle('on', S.layer !== 'osm');
     $('#mSaved').classList.toggle('on', !!S.showSaved);
     $('#mSaved').classList.toggle('flt', !!S.showSaved && (S.mapFilter || 'all') !== 'all');
+    $('#mLayer').classList.toggle('flt', !S.showSaved || (S.mapFilter || 'all') !== 'all');
     persist();
   }
   let pt; function persist() { clearTimeout(pt); pt = setTimeout(() => store.set('mapst', { lat: st.lat, lon: st.lon, z: st.z }), 500); }
@@ -185,16 +186,16 @@ const MAP = (() => {
     const sv = findSaved(P.lat, P.lon), jop = sv && JOBV ? jobOpsOf(sv).slice(-1)[0] : null;
     const cp = P.cbs ? (cbsFind(P.cbs) || { id: P.cbs, la: P.lat, lo: P.lon }) : sv ? cbsPoleOf(sv) : null, aj = activeJob();
     card.innerHTML = `<div style="display:flex;gap:.6rem;align-items:flex-start"><div style="flex:1;min-width:0">
-        ${sv ? `<div style="font-size:.8rem;color:var(--acc);font-weight:700">★ ${esc(sv.name)}</div>` : ''}
+        ${sv ? `<div style="font-size:.8rem;color:var(--acc);font-weight:700">${esc(sv.name)}</div>` : ''}
         <div class="addr ${P.addr ? '' : 'loading'}" style="font-size:.98rem" data-ma>${P.addr ? esc(shortAddr(P.addr)) : '<span class="spin"></span> Adres bulunuyor…'}</div>
         <div class="hint" style="margin-top:.2rem;font-variant-numeric:tabular-nums">${P.lat.toFixed(6)}, ${P.lon.toFixed(6)}${me ? ' · bana ' + GEO.fmtDist(GEO.distance([me.lat, me.lon], [P.lat, P.lon])) : ''}</div>
         ${cp && cp.w ? `<div style="margin-top:.3rem;font-size:.85rem;font-weight:700;color:#dc2626">⚠ ${esc(cp.w)}</div>` : ''}
         ${cp ? `<div style="margin-top:.3rem;font-size:.88rem;color:#0f766e"><b>⚡ CBS ${esc(cp.id)}</b>${cbsDesc(cp) ? ' · ' + esc(cbsDesc(cp)) : ''}${cp.x ? `<div class="hint" style="margin:.1rem 0 0">${esc(cp.x)}</div>` : ''}${sv && !jop && (sv.ops || []).length ? ` · <span style="color:var(--ink)">${sv.ops.length} işlem</span>` : ''}</div>` : ''}
         ${jop ? `<div style="margin-top:.35rem;font-size:.9rem"><b>🔧 ${esc(jop.kind)}</b><div class="hint" style="margin:0">${fmtDate(jop.ts)} · ${esc(jop.by || '—')}</div></div>` : ''}</div>
         <button class="x" data-m="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-      <div class="row" style="margin-top:.6rem"><button class="btn sm" data-m="det">${jop ? 'İşlem' : 'Detay'}</button><button class="btn sm wa" data-m="wa" aria-label="WhatsApp">${ICON.wa}</button><button class="btn soft sm" data-m="share">${ICON.share}</button><button class="btn soft sm" data-m="save">${sv ? ICON.saved : ICON.save}</button><button class="btn soft sm" data-m="nav">${ICON.nav}</button></div>
+      <div class="row" style="margin-top:.6rem"><button class="btn sm" data-m="det">${jop ? 'İşlem' : 'Detay'}</button><button class="btn sm wa" data-m="wa" aria-label="WhatsApp">${ICON.wa}</button><button class="btn soft sm" data-m="save" aria-label="Kaydet">${sv ? ICON.saved : ICON.save}</button><button class="btn soft sm" data-m="nav" aria-label="Yol tarifi">${ICON.nav}</button></div>
       ${cp && aj && !jop ? `<button class="btn sm" data-m="cbsop" style="margin-top:.5rem">🔧 Bu direğe işlem ekle · ${esc(aj.name)}</button>` : ''}
-      ${jop ? `<div class="mcba"><figure>${(jop.before || [])[0] ? `<img data-mph="${jop.before[0]}" alt="">` : '<div class="noimg">Önce yok</div>'}<figcaption>Önce${jop.tb ? ' · ' + hhmm(jop.tb) : ''}</figcaption></figure><figure>${(jop.after || []).length ? `<img data-mph="${jop.after[jop.after.length - 1]}" alt="">` : '<div class="noimg">Sonra yok</div>'}<figcaption style="color:#16a34a">Sonra${jop.ta ? ' · ' + hhmm(jop.ta) : ''}</figcaption></figure></div>` : gViewBtns('data-m')}`;
+      ${jop ? `<div class="mcba"><figure>${(jop.before || [])[0] ? `<img data-mph="${jop.before[0]}" alt="">` : '<div class="noimg">Önce yok</div>'}<figcaption>Önce${jop.tb ? ' · ' + hhmm(jop.tb) : ''}</figcaption></figure><figure>${(jop.after || []).length ? `<img data-mph="${jop.after[jop.after.length - 1]}" alt="">` : '<div class="noimg">Sonra yok</div>'}<figcaption style="color:#16a34a">Sonra${jop.ta ? ' · ' + hhmm(jop.ta) : ''}</figcaption></figure></div>` : ''}`;
     card.querySelectorAll('[data-mph]').forEach(im => { IDB.get(im.dataset.mph).then(u => { if (u) im.src = u; }); im.onclick = () => opSheet(sv, jop); });
     card.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
       const m = b.dataset.m;
@@ -370,10 +371,11 @@ const MAP = (() => {
   function layerSheet() {
     const g = !!gm;
     const ic = { osm: '#64748b', carto: '#0ea5e9', sat: '#166534', hyb: '#854d0e', hgm: '#b91c1c', s2: '#1d4ed8', topo: '#a16207' };
-    openSheet('Harita katmanı', `<div class="card list">${Object.entries(LAYERS).map(([k, l]) => {
+    const mf = S.showSaved ? (S.mapFilter || 'all') : 'none';
+    openSheet('Harita', `<div class="card list lay">${Object.entries(LAYERS).map(([k, l]) => {
       const ok = layerOK(k), on = (layerOK(S.layer) ? S.layer : 'osm') === k;
-      return `<div class="it" data-k="${k}" style="${ok ? '' : 'opacity:.55'}"><div class="ic" style="background:${ic[k]};color:#fff">${ICON.map}</div><div class="tx"><div class="t1">${esc(l.n)}${g ? ' <span class="chip">Google</span>' : ''}</div><div class="t2">${ok ? esc(g ? 'Google Maps' : k === 's2' ? `${l.d} · son ${S.s2Days || 30} gün` : l.d) : k === 's2' ? 'Bir kez ücretsiz Copernicus kimliği girilmeli · dokun' : k === 'hgm' ? 'HGM API anahtarı gerekli (kurum protokolü) · dokun' : 'Ücretsiz CARTO anahtarı gerekli · Araçlar → Harita altyapısı'}</div></div><div class="rt">${on ? '<b style="color:var(--acc);font-size:1.2rem">✓</b>' : ''}</div></div>`;
-    }).join('')}</div><div class="card"><h2>Google'da aç</h2><div class="hint" style="margin:0 0 .5rem">Haritanın ortasındaki yeri Google'ın güncel uydu fotoğrafında ya da sokak görünümünde açar. Ücretsizdir; Google Haritalar uygulaması açılır. Sokak görünümü, o noktada fotoğraf yoksa en yakın yoldan açılır.</div>${gViewBtns('data-g').replace('margin-top:.6rem', 'margin-top:0')}</div><button class="btn soft sm" id="lyOff" style="margin-bottom:.8rem">⬇ Bu alanı çevrimdışı kullanmak için indir</button>${ovlSection()}`, b => { bindOvl(b);
+      return `<div class="it" data-k="${k}" style="${ok ? '' : 'opacity:.55'}"><div class="tx"><div class="t1">${esc(l.n)}${g ? ' <span class="chip">Google</span>' : ''}</div><div class="t2">${ok ? esc(g ? 'Google Maps' : k === 's2' ? `${l.d} · son ${S.s2Days || 30} gün` : l.d) : k === 's2' ? 'Bir kez ücretsiz Copernicus kimliği girilmeli · dokun' : k === 'hgm' ? 'HGM API anahtarı gerekli (kurum protokolü) · dokun' : 'Ücretsiz CARTO anahtarı gerekli · Araçlar → Harita altyapısı'}</div></div><div class="rt">${on ? '<b style="color:var(--acc);font-size:1.2rem">✓</b>' : ''}</div></div>`;
+    }).join('')}</div><div class="card list"><div class="it" id="lyPts"><div class="tx"><div class="t1">Kayıtlı noktalar</div><div class="t2">${MAPF[mf]}</div></div><div class="rt">›</div></div><div class="it" id="lyMeas"><div class="tx"><div class="t1">Hat ve alan ölç</div></div><div class="rt">›</div></div><div class="it" id="lyOff"><div class="tx"><div class="t1">Bu alanı çevrimdışı için indir</div></div><div class="rt">›</div></div><div class="it" data-g="gsat"><div class="tx"><div class="t1">Google uydu</div><div class="t2">Haritanın ortasını Google Haritalar'da açar</div></div><div class="rt">›</div></div><div class="it" data-g="gpano"><div class="tx"><div class="t1">Sokak görünümü</div><div class="t2">Fotoğraf yoksa en yakın yoldan açılır</div></div><div class="rt">›</div></div></div>${ovlSection()}`, b => { bindOvl(b); b.querySelector('#lyPts').onclick = () => mapFilterSheet(); b.querySelector('#lyMeas').onclick = () => { closeSheet(); if (!meas.on) measToggle(); };
       b.querySelectorAll('[data-g]').forEach(q => q.onclick = () => {
         let la = st.lat, lo = st.lon, zz = st.z;
         if (gm) { const c = gm.getCenter(); la = c.lat(); lo = c.lng(); zz = gm.getZoom(); }
